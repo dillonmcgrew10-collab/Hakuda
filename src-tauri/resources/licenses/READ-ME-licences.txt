@@ -1,0 +1,17 @@
+EMBER DESKTOP is free software: GNU General Public License, version 2 or later (GPL-2.0.txt).
+Some of its Rust libraries are under Apache-2.0, so the finished program as a whole is
+passed on under version 3 (GPL-3.0.txt). The complete source is in EMBER-DESKTOP-Source.zip.
+
+EMBER (firmware\*.zip): GPL version 2 or later. Drivers, kernel and sound decoders are from
+Rockbox, https://www.rockbox.org. Source: EMBER-4-Source.zip and EMBER-4.4-Source.zip.
+mks5lboot.exe and the .dfu files (dfu\): Rockbox tools, GPL version 2 or later. The tool's
+source is in EMBER-4.4-Source.zip, package\src\mks5lboot.
+
+FFmpeg 7.1 (ffmpeg\ffmpeg.exe): GNU General Public License, version 3 (GPL-3.0.txt). It is a
+separate program that EMBER DESKTOP starts. This is the unchanged "essentials" build from
+https://www.gyan.dev/ffmpeg/builds/. Source: https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz
+
+Typefaces: SIL Open Font License 1.1, see the folder fonts.
+Other libraries: libraries.txt.
+
+iPod is a trademark of Apple Inc. EMBER is not made, supported or approved by Apple.

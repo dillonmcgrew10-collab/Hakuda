@@ -1,0 +1,15 @@
+[
+ {"id":"ipod3g","model":"iPod","generation":"3rd generation","usb_ids":["1201"]},
+ {"id":"ipod4g","model":"iPod","generation":"4th generation","usb_ids":["1203"]},
+ {"id":"photo","model":"iPod photo","generation":"4th generation, colour","usb_ids":["1204"]},
+ {"id":"mini","model":"iPod mini","generation":"1st or 2nd generation","usb_ids":["1205"]},
+ {"id":"video","model":"iPod video","generation":"5th generation","usb_ids":["1209"]},
+ {"id":"nano1g","model":"iPod nano","generation":"1st generation","usb_ids":["120a"]},
+ {"id":"nano2g","model":"iPod nano","generation":"2nd generation","usb_ids":["1260"],"dfu_ids":["1220","1240"]},
+ {"id":"classic","model":"iPod classic","generation":"6th generation","usb_ids":["1261"],"dfu_ids":["1241","1245","1247","1250"]},
+ {"id":"nano4g","model":"iPod nano","generation":"4th generation","usb_ids":["1263"],"dfu_ids":["1225","1243","1255"]},
+ {"id":"nano5g","model":"iPod nano","generation":"5th generation","usb_ids":["1265"],"dfu_ids":["1231","1246"]},
+ {"id":"nano6g","model":"iPod nano","generation":"6th generation","usb_ids":["1266"],"dfu_ids":["1232","1248"]},
+ {"id":"nano7g","model":"iPod nano","generation":"7th generation","usb_ids":["1267"],"dfu_ids":["1234","1249","124a"]},
+ {"id":"shuffle","model":"iPod shuffle","generation":"","usb_ids":["1300","1301","1302","1303"],"dfu_ids":["1233"]}
+]

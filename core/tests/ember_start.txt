@@ -1,0 +1,19 @@
+wait 4000
+shot home
+state home
+wheel 1
+wheel 1
+wheel 1
+wait 200
+select
+wait 700
+wheel 1
+wheel 1
+wheel 1
+wait 300
+shot songs
+state songs
+select
+wait 2500
+shot player
+state player

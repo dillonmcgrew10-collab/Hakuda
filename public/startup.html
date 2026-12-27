@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EMBER startup</title>
+<meta name="claude:search" content="Full-screen startup animation for the EMBER brand. On a pure black screen a white liquid drop forms, falls, splashes and becomes the EMBER eye logo, which blinks once before the name fades in below. Plays on load; click, tap or press Space to replay. Also known as a splash screen, loading screen or logo intro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<style>
+@font-face{font-family:Ember;src:url(data:font/woff2;base64,d09GMgABAAAAAANAABAAAAAABmwAAALkAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmA/U1RBVEgATBEICoJUgikBNgIkAxQLDAAEIAWDYgcgDAcbIQVInoNxQ19iGNoSZQiCNlx/f8dDtB/tzeyeKK4RT2TxKm6Vepciot7MQiVR7x+/v5q367P9F0Q+qWRF94sAo1SiwP1fyBl54Jy6KB1whchoiHsWvvkWmgV4wQNlgCRH8u1AB595MYZ7Io6ZmXfphET3EugGpBCqEOg0XgC0aEldG1BUaAAUaoYE+N+57ZUx+RBwCFOIIEAHba5phya0kP3ZBays/cQWKeGG2vC1+0/FADyFBVpqwkAfdVaogYD4mCuYDCeEdonhcJgOd3YvR4GA/acwAfKDVMPhkUFGE+RDFCHDHyBAohCeiP8RzAc6tUtpgXL1Whr0j2qeNI+a2811AYAQDYNAC+hEB3YDfYAKCFUoMyt32hAIHhtth7/tIevXXRsbwmEKAPjvVhece7oNEJ1fQFx8m7K1R3bEBHFpPdWW2LseGbYDu1h9ttXdM7radO/m1TawX3rquLSwLzS1PDkvta4vvHB55fEiXlxBT3lSaHlRXLt7qj5RHyKxNgfF8ssC47kRg+nlGSnBv2enScG8vQnzywWc+qb6BM+V9hW4+v1qHvzU/fZVp55f+jms3VbXv679n12/aEpOeM14fFkgP/a+geO142W8lIKBouKC/nr/snEAgXLrRbSjy4fBQXn/2wv+Hj5Zg7UA/MFmtP5vYNkuB2iVIPgfofJXAPQQaBAt8ULO0pQRmkqMqEzSBKHFBiQQuK1LvyIqFThPZ0K780zqdZ0pZthgqtGemRZjg0C3Gh0BCgS6I6ON7Aohvx1asp8/m2hQSkxCS4aLjUMhSIqkDAdpG0GmsIaYnGJcExkxHiY6wsWU1cWZwzLyIKNwwgoS5OZIlIiNK+2nRJOATkwoEZcIA5OcgozSqM8kjQCIL6ElwZT4eCC6nd+CiU1JACOTKkGmZElycSnEyJW7xS/7Ti0o2oH5ghIuMZEg3vpsyU7MLzOgagoYAS66FmJCGBE80Nw8zL4b/12towAAAA==) format("woff2")}
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#ember{position:fixed;inset:0;background:#000;color:#fff;-webkit-tap-highlight-color:transparent;outline:0}
+#ember canvas,#ember svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ember h1{position:absolute;left:0;right:0;margin:0;font-family:Ember,Jost,Futura,"Century Gothic",sans-serif;font-weight:400;line-height:1;text-align:center;letter-spacing:.46em;text-indent:.46em;white-space:nowrap;opacity:0;will-change:opacity}
+</style>
+</head>
+<body>
+<main id="ember" aria-label="EMBER is starting"><canvas aria-hidden="true"></canvas><h1>EMBER</h1></main>
+<script src="/startup.js"></script>
+</body>
+</html>

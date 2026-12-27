@@ -1,0 +1,20 @@
+[package]
+name = "ember-desktop"
+version = "1.1.0"
+description = "EMBER DESKTOP"
+edition = "2021"
+license = "GPL-2.0-or-later"
+[features]
+sim = ["ember-core/sim"]
+custom-protocol = ["tauri/custom-protocol"]
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+[dependencies]
+ember-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"

@@ -1,0 +1,10 @@
+node_modules
+target
+target-win
+dist
+out
+src-tauri/gen
+src-tauri/resources/ffmpeg/ffmpeg.exe
+__pycache__
+src-tauri/resources/firmware/
+src-tauri/resources/dfu/

@@ -1,0 +1,19 @@
+{
+  "id": "nano3g",
+  "model": "iPod nano",
+  "generation": "3rd generation",
+  "usb_ids": ["1262"],
+  "dfu_ids": ["1223", "1224"],
+  "dfu_is_ambiguous": true,
+  "hardware": "Samsung S5L8702, 32 MB, 320 x 240",
+  "firmware": { "model_code": "nn3g", "model_number": 117, "max_bytes": 8388608 },
+  "filesystem": "FAT32",
+  "min_free_bytes": 12582912,
+  "install": "rockbox-folder",
+  "verify": ["read-back-sha256", "ember-report-file"],
+  "sizes": [
+    { "up_to_bytes": 5000000000, "support": "supported", "note": "EMBER is confirmed working on the 4 GB model." },
+    { "up_to_bytes": 10000000000, "support": "experimental", "note": "The same hardware family, but nobody has tried EMBER on an 8 GB model. Its storage chip may not be readable." }
+  ],
+  "limitations": ["The boot chip (1 MB) cannot be backed up from Windows yet.", "The hardware revision is not reported over USB. The battery level comes from EMBER 4.5 or later.", "In DFU mode it cannot be told apart from an iPod classic."]
+}
