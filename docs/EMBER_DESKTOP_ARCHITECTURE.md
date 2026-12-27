@@ -19,8 +19,10 @@ core/                engine, no window. Everything here can be tested by itself
   src/inbox.rs       the watched folder
   src/free.rs        free music from the Internet Archive
   src/sync.rs        library to iPod
+  src/update.rs      looks for, downloads and starts updates
   src/names.rs       file names; split_name follows EMBER's library.c
   src/engine.rs      ties it together, watches for iPods
+signing/             the signed release list, and the tool EMBER RELEASE
 src-tauri/           the window's commands, and resources/
 src/                 the interface. ui.tsx and style.css are the design system
 ```
@@ -52,6 +54,14 @@ Nothing in the app depends on a version number.
 | `ember.idx`, format 4 | **If the format changes, `core/src/index.rs` has to follow.** Until then the app says it cannot read the list. Copying still works |
 
 The boot loader files are not taken from new packages. The app only sends the proven ones, by checksum.
+
+## Updating itself
+- `EMBER-DESKTOP.update`, attached to the newest release on GitHub: one line with an Ed25519 signature, then JSON with version, news, size and SHA-256 of each file. The public keys are in `core/update.pub`, one per line; a second key can be added there before the first is given up.
+- The signature is checked before anything in the list is read. An older list never replaces a newer one. A version that is not higher is no offer.
+- The download gets its name only after size and SHA-256 matched, and is checked once more right before it is started.
+- The installer is started with `/S /UPDATE /D=folder`. It waits up to a minute for the program to close, unpacks beside the old version, swaps, and puts the old one back if anything fails. Then it starts the program.
+- "Installed" is only said by the new version, at its first start.
+- `build-windows.sh` refuses to build without a key.
 
 ## Music
 | Kind | Where | Rule |

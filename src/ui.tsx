@@ -115,5 +115,7 @@ export function Modal({ title, children, onClose, actions }: { title: string; ch
   return createPortal(<div className="veil"><div className="modal" role="dialog" aria-label={title}><Cut text={title} size={38} max={560} /><div className="modal-body">{children}</div><footer>{actions}</footer></div></div>, document.querySelector('.app')!)
 }
 export const bytes = (n: number | null | undefined) => n == null ? 'not known' : n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(n ? 1 : 0, Math.round(n / 1e3)) + ' KB'
+/** 1.2.0 is written as 1.2 */
+export const short = (v: string) => v.replace(/^(\d+\.\d+)\.0$/, '$1')
 export const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 export const ago = (t: number) => { const s = Date.now() / 1000 - t; return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(t * 1000).toLocaleDateString() }

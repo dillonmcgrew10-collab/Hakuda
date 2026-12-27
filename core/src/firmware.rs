@@ -50,6 +50,9 @@ fn listed(e: &Engine) -> Vec<(Listed, PathBuf, bool)> {
     let mut v: Vec<(Listed, PathBuf, bool)> = vec![]; for (d, own) in [(e.resources.join("firmware"), false), (e.settings().firmware_dir, true)] { for x in read_list(&d) { if x.status != "hidden" && !x.file.contains(['/', '\\', ':']) && !v.iter().any(|(y, ..)| y.sha256 == x.sha256) { let f = d.join(&x.file); v.push((x, f, own)); } } }
     v.sort_by(|a, b| (order(&b.0.version), b.0.added).cmp(&(order(&a.0.version), a.0.added))); v
 }
+pub fn newest(e: &Engine) -> Option<String> { listed(e).first().map(|x| x.0.version.clone()) }
+/// taken out of the list by the owner
+pub fn hidden(e: &Engine, version: &str) -> bool { read_list(&e.settings().firmware_dir).iter().any(|x| x.status == "hidden" && x.version == version) }
 fn view(e: &Engine, l: Listed, f: &Path, own: bool) -> Package { let r = profiles::by_id(&l.profile).ok_or("Unknown iPod model".to_string()).and_then(|p| open(f, p, Some(&l))); let (size, codecs, problem) = match &r { Ok(o) => (o.main.len() as u64, o.codecs.len(), None), Err(x) => (0, 0, Some(x.clone())) }; let ran = has_run(&e.db(), &l.sha256); Package { id: l.sha256.clone(), from: l.from, ran, removable: own, version: l.version, status: l.status, summary: l.summary, profile: l.profile, sha256: l.sha256, size, codecs, ok: problem.is_none(), problem } }
 pub fn packages(e: &Engine) -> Vec<Package> { let s = e.settings(); listed(e).into_iter().filter(|(l, ..)| l.status != "simulator" || s.offer_simulator_builds).map(|(l, f, own)| view(e, l, &f, own)).collect() }
 pub fn import(e: &Engine, zip: &Path) -> Res<Package> {

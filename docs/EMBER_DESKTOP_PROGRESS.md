@@ -1,9 +1,10 @@
 # EMBER DESKTOP: progress
 
 ## Where it stands (27 December 2026)
-**Version 1.1.0 is built, with a Windows installer.** New in it: the music inbox and the free music search. It includes EMBER 4.5 and finds later versions by itself. That was tried with the real `EMBER-4.6.zip`, `4.6.1` and `4.6.2` out of the owner's Downloads: found, installed on the simulated iPod, all 45 files checked, and back again, without changing the app. It has not been used with a real iPod yet. Do the first test in [EMBER_DESKTOP_DEVICE_SUPPORT](EMBER_DESKTOP_DEVICE_SUPPORT.md) before trusting it.
+**Version 1.2.0 is built, with a Windows installer.** New in it: it updates itself. It has to be installed by hand once; later versions can come through the *Update* button. Nothing has been published for it to find yet. It includes EMBER 4.5 and finds later versions by itself. That was tried with the real `EMBER-4.6.zip`, `4.6.1` and `4.6.2` out of the owner's Downloads: found, installed on the simulated iPod, all 45 files checked, and back again, without changing the app. **1.1.0 runs on the owner's Windows PC and adds songs**, 27 December: "it works it adds songs". Whether songs were also copied to the real iPod was not said. Do the first test in [EMBER_DESKTOP_DEVICE_SUPPORT](EMBER_DESKTOP_DEVICE_SUPPORT.md) before trusting it.
 
 ## Versions
+- **1.2.0 (27 December 2026).** Updates itself from the project's page on GitHub, and offers new EMBER versions from there too. Only what is signed with the owner's key is used. The installer keeps the old version until the new one is in place. The owner approved the example pictures.
 - **1.1.0 (27 December 2026).** Music inbox: songs in a folder are added by themselves. Free music: search and download from the Internet Archive, with the rights of every song in plain words. The licence is written into the song. The owner approved the example pictures.
 - **1.0.1 (27 December 2026).** EMBER 4.5 included, 4.4 taken out. New versions are found in Downloads or dropped on the window. A version counts as proven when the iPod reports that it ran. Battery level from EMBER's report. Warns before installing something older. *Check files* no longer calls the decoders damaged after going back.
 - **1.0.0 (27 December 2026).** First version. Only knew EMBER 4.3.2 and 4.4. Do not use its Install button.
@@ -22,6 +23,7 @@
 | Synchronizing, and proof from EMBER's own list | Done, tested with EMBER's code in the simulator |
 | Automatic synchronizing | Done. Only adds |
 | New EMBER versions without a new EMBER DESKTOP | Done: [EMBER_DESKTOP_README](EMBER_DESKTOP_README.md), *A new version of EMBER* |
+| Updating itself | Done, tested with a stand-in for GitHub. No real update has been published yet |
 | Settings, logs, activity | Done |
 | Installer and uninstaller | Done, not signed |
 
@@ -31,7 +33,7 @@
 | Sound from YouTube links | YouTube's terms do not allow it. Name, channel and picture are read, and you choose your own file. The length is not in the public information either |
 | Hardware revision | The iPod does not report it over USB |
 | Backup of the boot chip | wInd3x failed on Windows. See *Ideas and plans*, number 6 |
-| Updates over the internet | There is no place to publish them yet. The zip has to come to the PC some other way |
+| The first published update | EMBER's own source has to be online first, because the installer contains EMBER (GPL). The steps are in [EMBER_DESKTOP_README](EMBER_DESKTOP_README.md), *Publishing a new version* |
 | Settings per iPod | Not built. The settings hold for all iPods |
 | Free music from Jamendo | Needs an ID from Jamendo's developer site, which the owner has to ask for. Free for programs that are not commercial |
 | Playlists | Never changed, only backed up. Making them is not built |
@@ -40,13 +42,15 @@
 ## Tests, all passing
 | Run | Checks | What |
 |---|---|---|
-| `cargo test -p ember-core --features sim` | 38 | Parts, and whole workflows with a folder as iPod |
-| The same, built for Windows, in Wine | 40 | Two more for Windows' own parts |
+| `cargo test -p ember-core --features sim` | 41 | Parts, and whole workflows with a folder as iPod |
+| `cargo test -p ember-signing` | 5 | The signed release list. Changing any single byte is noticed |
+| The same, built for Windows, in Wine | 42 | Two more for Windows' own parts |
 | `recognised`, see the top of `core/tests/recognised.rs` | 1 | Six songs synchronized, listed and played by EMBER 4.5's own code |
-| `core/tests/e2e.py` | 54 | The real window, clicked through on Linux |
+| `core/tests/e2e.py` | 69 | The real window, clicked through on Linux |
+| Updating in Wine | 1 | The real installer over 1.1.0 while the program is open: waits, replaces, starts it again. With a file locked: the old version is put back |
 | Installer in Wine | by hand | Installs, same files, uninstalls. The window cannot open there, WebView2 is missing |
 
-Not tested: a real iPod, eject, notifications, choosing files with the Windows dialog, the YouTube lookup and an Internet Archive download from inside the app, more than a few songs at once.
+Not tested: an update on a real PC or from the real GitHub, a real iPod, eject, notifications, choosing files with the Windows dialog, the YouTube lookup and an Internet Archive download from inside the app, more than a few songs at once.
 
 ## Known issues
 - Sleeves of songs without a cover look like those of EMBER 4.4 and 4.5. EMBER 4.6 draws new ones, with its own icon system; the app does not have that yet.
@@ -57,9 +61,10 @@ Not tested: a real iPod, eject, notifications, choosing files with the Windows d
 ## Next
 1. The first test on the real iPod.
 2. Fix what it shows.
-3. The sleeves and icons of EMBER 4.6, once the owner has seen them on the iPod. Example pictures first.
-4. Jamendo, if the owner wants it.
-5. Playlists.
+3. EMBER's source online, then the first published release.
+4. The sleeves and icons of EMBER 4.6, once the owner has seen them on the iPod. Example pictures first.
+5. Jamendo, if the owner wants it.
+6. Playlists.
 
 ## Good to know when going on
 - Read [EMBER_DESKTOP_ARCHITECTURE](EMBER_DESKTOP_ARCHITECTURE.md) first.

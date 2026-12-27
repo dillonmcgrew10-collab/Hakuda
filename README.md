@@ -7,8 +7,9 @@ The Windows companion of EMBER, a music player firmware for the iPod nano (3rd g
 - Copies music to the iPod, and confirms it in EMBER's own song list
 - Finds new EMBER versions in Downloads by itself
 - Music inbox, and free music from the Internet Archive
+- Updates itself, with signed updates only
 
-**State: early.** It passes its tests with a simulated iPod. It has not been confirmed with a real one yet, so there is no download here so far.
+**State: early.** It runs on a real Windows PC, and passes its tests with a simulated iPod. Copying to a real one has not been confirmed yet, so there is no download here so far.
 
 | | |
 |---|---|

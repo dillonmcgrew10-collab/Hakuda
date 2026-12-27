@@ -53,6 +53,11 @@ export const api = {
   plan: (key: string) => invoke<T.SyncPlan>('sync_plan', { key }),
   sync: (key: string, add: number[], remove: string[], confirmRemove: boolean) => invoke<T.SyncReport>('sync_run', { key, add, remove, confirmRemove }),
   cancelSync: () => invoke<void>('cancel_sync'),
+  updateState: () => invoke<T.UpdateState>('update_state'),
+  updateLook: () => invoke<T.UpdateState>('update_look'),
+  updateRun: () => invoke<void>('update_run'),
+  updateEmber: (version: string) => invoke<T.Package>('update_ember', { version }),
+  updateStop: () => invoke<void>('update_stop'),
   activity: () => invoke<T.Activity[]>('activity_list'),
   openPath: (what: 'music' | 'inbox' | 'logs' | 'backups' | 'licenses') => invoke<void>('open_path', { what }),
 }

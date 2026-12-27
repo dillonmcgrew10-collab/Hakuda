@@ -10,6 +10,7 @@ import { Studio } from './pages/Studio'
 import { Library } from './pages/Library'
 import { Sync } from './pages/Sync'
 import { SettingsPage } from './pages/Settings'
+import { Updates } from './pages/Updates'
 import { About } from './pages/About'
 
 const SECTIONS = [
@@ -42,6 +43,7 @@ function Shell() {
     </nav>
     <main key={cur[0]}><Page /></main>
     <div className="toast" role="status">{s.toasts.map(t => <Strip key={t.id} tone={t.bad ? 'paper' : 'ink'} seed={t.id}><Ink name={t.bad ? 'ic-bolt' : 'ic-check'} size={24} />{t.text}</Strip>)}</div>
+    <Updates />
     {splash && <><iframe ref={frame} className="splash" src="/startup.html" title="EMBER is starting" onLoad={watch} /><button className="splash-hit" aria-label="Skip the opening" onClick={() => setSplash(false)} /></>}
   </div></Simple.Provider>
 }

@@ -50,6 +50,23 @@ EMBER DESKTOP does not have to be changed for it.
 
 A version built again under the same number takes the old one's place and has to prove itself again. *Take out* removes a version from the list for good. Looking in Downloads can be switched off in Settings.
 
+## Updates of EMBER DESKTOP
+From 1.2 on the app updates itself. Once a day it reads a small list from the project's page on GitHub and shows a strip on the dashboard when something newer is out. *Look now* in Settings does the same at once. Nothing is downloaded or installed before you say so, and the daily look can be switched off. GitHub sees your internet address when the app looks, as with any page you open. Nothing else is sent.
+
+- *Update* downloads the new version, checks it, closes the app and opens the new one. Your music, settings and iPod stay as they are.
+- New versions of EMBER in the list are downloaded to Firmware Installer. The iPod is not changed until you install them there.
+- If an update cannot replace the program, the old version is put back and the app says so.
+
+## Publishing a new version
+For the maker only.
+
+1. Raise the version in `core`, `signing`, `src-tauri` (Cargo.toml and tauri.conf.json) and `package.json`, then run `./build-windows.sh`.
+2. Put `EMBER-DESKTOP-Setup.exe` and a `release.json` (version, date, short, news, file, and `ember` for new firmware) into a folder `Release` beside `EMBER RELEASE.exe`.
+3. Start `EMBER RELEASE.exe`, read what it shows, type YES. It writes `EMBER-DESKTOP.update`.
+4. Make a release on GitHub and attach the installer, `EMBER-DESKTOP.update`, any EMBER zip, **and the source of each**, because of the GPL.
+
+The first start of `EMBER RELEASE.exe` makes the key. The secret half stays in `EMBER-KEY` in your user folder. Keep a copy on a USB stick: without it nobody can update the app any more, and whoever has it can send updates to everyone.
+
 ## Where things are
 | What | Where |
 |---|---|
@@ -71,14 +88,14 @@ Uninstalling leaves your music, settings and backups.
 | Anything else | Settings, *Open logs* |
 
 ## Build
-On Linux (this is how 1.0.0 was made): Rust with its library source, `mingw-w64`, `nsis`, Node 22.
+On Linux (this is how the releases are made): Rust with its library source, `mingw-w64`, `nsis`, Node 22.
 ```sh
 npm install
 ./build-windows.sh     # out/EMBER-DESKTOP-Setup.exe
 ```
 FFmpeg is not in the source zip, because it is large. Put `ffmpeg.exe` 7.1 in `src-tauri/resources/ffmpeg/` first.
 
-On Windows: Rust, the Visual Studio C++ build tools, Node and NSIS. `npm install`, then `npx tauri build --no-bundle`. Copy the exe and `src-tauri\resources` as `build-windows.sh` does, then run `makensis installer.nsi`. This way has not been tried yet.
+On Windows: Rust, the Visual Studio C++ build tools, Node and NSIS. `npm install`, then `npx tauri build --no-bundle`. Copy the exe and `src-tauri\resources` as `build-windows.sh` does, then run `makensis -DV=1.2.0 installer.nsi`. This way has not been tried yet.
 
 ## Test
 ```sh

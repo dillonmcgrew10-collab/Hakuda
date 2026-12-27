@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! The window. Every command hands its work to ember-core and returns either a value or a plain sentence.
-use ember_core::{activity, device::{self, Device}, dfu, engine::Engine, firmware, inbox, free, library, link, profiles, queue, settings::Settings, sync, Res};
+use ember_core::{activity, device::{self, Device}, dfu, engine::Engine, firmware, inbox, free, library, link, profiles, queue, settings::Settings, sync, update, Res};
 use std::{path::PathBuf, sync::Arc};
 use tauri::{Emitter, Manager, State};
 type E<'a> = State<'a, Arc<Engine>>;
@@ -40,6 +40,12 @@ async fn go<T: Send + 'static>(e: E<'_>, f: impl FnOnce(&Engine) -> Res<T> + Sen
 #[tauri::command] fn queue_act(e: E, action: String, id: Option<u64>) -> Res<()> { e.queue.act(&e, &action, id) }
 #[tauri::command] async fn sync_plan(e: E<'_>, key: String) -> Res<sync::Plan> { go(e, move |e| { let d = e.fresh(&key)?; sync::plan(e, &d) }).await }
 #[tauri::command] async fn sync_run(e: E<'_>, key: String, add: Vec<i64>, remove: Vec<String>, confirm_remove: bool) -> Res<sync::Report> { go(e, move |e| sync::run(e, &key, &add, &remove, confirm_remove)).await }
+#[tauri::command] async fn update_state(e: E<'_>) -> Res<update::State> { go(e, |e| Ok(update::State { said: update::said(e), ..update::state(e) })).await }
+#[tauri::command] async fn update_look(e: E<'_>) -> Res<update::State> { go(e, |e| { update::look(e)?; Ok(update::state(e)) }).await }
+/// downloads, checks and starts the installer. After that this program has to end, so that its files can be replaced
+#[tauri::command] async fn update_run(app: tauri::AppHandle, e: E<'_>) -> Res<()> { go(e, update::run).await?; app.exit(0); Ok(()) }
+#[tauri::command] async fn update_ember(e: E<'_>, version: String) -> Res<firmware::Package> { go(e, move |e| update::ember(e, &version)).await }
+#[tauri::command] fn update_stop(e: E) { e.update.stop.store(true, std::sync::atomic::Ordering::Relaxed) }
 #[tauri::command] fn cancel_sync(e: E) { e.cancel.store(true, std::sync::atomic::Ordering::Relaxed) }
 #[tauri::command] async fn activity_list(e: E<'_>) -> Res<Vec<activity::Activity>> { go(e, |e| Ok(activity::list(&e.db()))).await }
 #[tauri::command] async fn open_path(app: tauri::AppHandle, e: E<'_>, what: String) -> Res<()> { use tauri_plugin_opener::OpenerExt; let s = e.settings(); let p = match what.as_str() { "music" => s.music_dir, "inbox" => s.inbox_dir, "logs" => e.data.join("logs"), "backups" => s.backup_dir, "licenses" => e.resources.join("licenses"), _ => return Err("Unknown folder".into()) }; let _ = std::fs::create_dir_all(&p); app.opener().open_path(p.to_string_lossy(), None::<&str>).map_err(|x| format!("The folder could not be opened ({x})")) }
@@ -57,7 +63,7 @@ fn main() {
             app.manage(e.clone()); e.start(); Ok(())
         })
         .on_window_event(|w, ev| if let tauri::WindowEvent::CloseRequested { api, .. } = ev { let e = w.state::<Arc<Engine>>(); if e.is_busy() { api.prevent_close(); let _ = w.emit("notice", serde_json::json!({"text":"Still working on the iPod. Wait until it is finished, or stop it first.","bad":true})); } })
-        .invoke_handler(tauri::generate_handler![app_info, get_settings, set_settings, devices, refresh_devices, profile_list, eject, index_check, packages, import_package, forget_package, find_packages, install, rollback, verify_firmware, dfu_state, dfu_send, tracks, edit_tags, remove_tracks, check_library, add_files, link_info, add_link, add_for_link, free_search, free_add, look_in_inbox, queue_state, queue_act, sync_plan, sync_run, cancel_sync, activity_list, open_path])
+        .invoke_handler(tauri::generate_handler![app_info, get_settings, set_settings, devices, refresh_devices, profile_list, eject, index_check, packages, import_package, forget_package, find_packages, install, rollback, verify_firmware, dfu_state, dfu_send, tracks, edit_tags, remove_tracks, check_library, add_files, link_info, add_link, add_for_link, free_search, free_add, look_in_inbox, queue_state, queue_act, sync_plan, sync_run, cancel_sync, update_state, update_look, update_run, update_ember, update_stop, activity_list, open_path])
         .build(tauri::generate_context!());
     match app { Ok(a) => a.run(|_, _| {}), Err(x) => { ember_core::warn!("could not start: {x}"); eprintln!("{x}"); tell(&format!("EMBER DESKTOP could not start.\n\n{x}\n\nIf this mentions WebView2, install the Microsoft Edge WebView2 Runtime from microsoft.com and try again.")); std::process::exit(1) } }
 }

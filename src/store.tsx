@@ -6,6 +6,7 @@ interface Store {
   devices: T.Device[]; device: T.Device | null; choose: (k: string) => void; tracks: T.Track[]; reload: () => Promise<void>
   packages: T.Package[]; update: T.Package | null; loadPackages: () => Promise<void>
   queue: T.QueueState; activity: T.Activity[]; progress: T.Progress | null; busy: string | null
+  upd: T.UpdateState | null; look: () => Promise<void>; updating: T.Updating | null; news: 'app' | 'ember' | null; showNews: (w: 'app' | 'ember' | null) => void; getApp: () => void; getEmber: () => void
   run: <R>(name: string, f: () => Promise<R>, ok?: (r: R) => string | null) => Promise<R | undefined>
   say: (text: string, bad?: boolean) => void; toasts: { id: number; text: string; bad: boolean }[]; go: (s: string, arg?: string) => void; section: string; arg?: string
 }
@@ -21,20 +22,27 @@ export function Provider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Store['toasts']>([]), [place, setPlace] = useState<{ s: string; arg?: string }>({ s: new URLSearchParams(location.search).get('s') || '' })
   const [packages, setPackages] = useState<T.Package[]>([]), n = useRef(0)
   const say = useCallback((text: string, bad = false) => { const id = ++n.current; setToasts(t => [...t.slice(-3), { id, text, bad }]); setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), bad ? 9000 : 4500) }, [])
+  const [upd, setUpd] = useState<T.UpdateState | null>(null), [updating, setUpdating] = useState<T.Updating | null>(null), [news, showNews] = useState<'app' | 'ember' | null>(null)
+  const loadUpd = useCallback(async () => { const u = await api.updateState(); setUpd(u); if (u.said) say(u.said.text, u.said.bad) }, [say])
   const reload = useCallback(async () => { const [t, a] = await Promise.all([api.tracks(), api.activity()]); setTracks(t); setActivity(a) }, [])
   const loadPackages = useCallback(async () => setPackages(await api.packages()), [])
   useEffect(() => { if (settings) loadPackages().catch(() => {}) }, [settings?.offer_simulator_builds, settings?.firmware_dir, loadPackages])
   useEffect(() => {
     const bad = (e: unknown) => say(message(e), true)
     api.info().then(setInfo).catch(bad); api.settings().then(s => { setSettings(s); setPlace(p => p.s ? p : { s: s.start_section }) }).catch(bad)
-    api.devices().then(setDevices).catch(bad); api.queue().then(setQueue).catch(bad); reload().catch(bad)
-    const off = [on<T.Device[]>('devices', setDevices), on<T.QueueState>('queue', setQueue), on<null>('library', () => reload().catch(bad)), on<T.Progress | null>('progress', setProgress), on<null>('packages', () => loadPackages().catch(bad)), on<{ text: string; bad: boolean }>('notice', m => say(m.text, m.bad))]
+    api.devices().then(setDevices).catch(bad); api.queue().then(setQueue).catch(bad); reload().catch(bad); loadUpd().catch(bad)
+    const off = [on<T.Device[]>('devices', setDevices), on<T.QueueState>('queue', setQueue), on<null>('library', () => reload().catch(bad)), on<T.Progress | null>('progress', setProgress), on<null>('packages', () => { loadPackages().catch(bad); loadUpd().catch(bad) }), on<null>('update', () => loadUpd().catch(bad)), on<T.Updating>('updating', setUpdating), on<{ text: string; bad: boolean }>('notice', m => say(m.text, m.bad))]
     off.push(onDrop(async l => { const z = l.filter(x => /\.zip$/i.test(x)); for (const f of z) await api.importPackage(f).then(p => { say(`EMBER ${p.version} is ready in Firmware Installer.`); return loadPackages() }).catch(bad); const m = l.filter(x => !z.includes(x)); if (m.length) await api.addFiles(m).then(n => say(n ? `${n} added to the queue.` : 'There is no music in that.', !n)).catch(bad) }))
     return () => off.forEach(f => f())
-  }, [reload, say, loadPackages])
+  }, [reload, say, loadPackages, loadUpd])
   const save = async (p: Partial<T.Settings>) => { if (!settings) return; try { setSettings(await api.saveSettings({ ...settings, ...p })) } catch (e) { say(message(e), true) } }
   const run: Store['run'] = async (name, f, ok) => { setBusy(name); try { const r = await f(); const m = ok?.(r); if (m) say(m); return r } catch (e) { say(message(e), true) } finally { setBusy(null); setProgress(null); reload().catch(() => {}) } }
+  const look = async () => { await run('look', api.updateLook, u => { setUpd(u); return u.offer || u.ember ? null : 'Nothing newer is out.' }) }
+  /** the bar shows what the engine reports. When the download is checked, the program closes and comes back by itself */
+  const fetching = async (size: number, f: () => Promise<void>) => { showNews(null); setUpdating({ step: 'Downloading', done: 0, total: size }); try { await f() } catch (e) { setUpdating(null); const m = message(e); say(m === 'Stopped' ? 'Stopped. Nothing was changed.' : m, m !== 'Stopped') } }
+  const getApp = () => { const o = upd?.offer; if (o) fetching(o.size, api.updateRun) }
+  const getEmber = () => { const o = upd?.ember; if (o) fetching(o.size, async () => { const p = await api.updateEmber(o.version); setUpdating(null); say(`EMBER ${p.version} is ready in Firmware Installer.`); await loadPackages(); await loadUpd(); setPlace({ s: 'firmware' }) }) }
   const device = devices.find(d => d.key === chosen) ?? devices.find(d => d.mode === 'disk') ?? devices[0] ?? null
   const have = device?.firmware?.kind === 'ember' ? device.firmware.version : null, update = have && device?.mode === 'disk' ? packages.find(p => p.ok && newer(p.version, have)) ?? null : null
-  return <C.Provider value={{ packages, update, loadPackages, info, settings, save, devices, device, choose, tracks, reload, queue, activity, progress, busy, run, say, toasts, go: (s, arg) => setPlace({ s, arg }), section: place.s, arg: place.arg }}>{children}</C.Provider>
+  return <C.Provider value={{ upd, look, updating, news, showNews, getApp, getEmber, packages, update, loadPackages, info, settings, save, devices, device, choose, tracks, reload, queue, activity, progress, busy, run, say, toasts, go: (s, arg) => setPlace({ s, arg }), section: place.s, arg: place.arg }}>{children}</C.Provider>
 }

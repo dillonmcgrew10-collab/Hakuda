@@ -67,3 +67,7 @@ label.field{display:block}label.field>span{font:16px/1.5 var(--small);display:bl
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .tracks td:first-child,.tracks td:nth-child(2){text-overflow:clip}.edit{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 select{appearance:none;padding-right:38px;cursor:pointer;background:#fff linear-gradient(#000,#000) right 24px center/0 0 no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 1 19 2 10 13z'/%3E%3C/svg%3E");background-size:16px 11px;background-position:right 14px center}select option{color:#000;background:#fff}
+.offer{margin-bottom:18px;padding:12px 26px;gap:16px}
+.offer .grow{flex:1;min-width:0}
+.offer b{display:block;font-weight:400}
+.offer small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

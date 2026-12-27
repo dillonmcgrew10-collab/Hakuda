@@ -1,6 +1,6 @@
 [package]
 name = "ember-core"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 license = "GPL-2.0-or-later"
 [features]
@@ -9,6 +9,7 @@ sim = []
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+ember-signing = { path = "../signing" }
 sha2 = "0.10"
 sha1 = "0.10"
 rusqlite = { version = "0.32", features = ["bundled"] }
