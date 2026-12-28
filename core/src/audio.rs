@@ -29,6 +29,12 @@ impl Tool {
         let mut c = self.cmd(); c.args(["-v", "error", "-y", "-progress", "pipe:1", "-i"]).arg(src).args(["-map", "0:a:0", "-vn", "-sn", "-dn", "-map_metadata", "-1", "-map_chapters", "-1", "-c:a", "libmp3lame", "-b:a", &format!("{kbps}k"), "-ar", "44100", "-ac", "2", "-id3v2_version", "3", "-f", "mp3"]).arg(dst);
         let r = self.work(c, seconds, cancel, at).and_then(|(p, _)| if seconds > 2. && p < seconds * 0.9 { Err(format!("The file is cut short: {p:.0} of {seconds:.0} seconds could be read.")) } else if p <= 0. { Err(DAMAGED.into()) } else { Ok(()) }); if r.is_err() { let _ = std::fs::remove_file(dst); } r
     }
+    /// one channel of plain numbers, at most `most` seconds of it
+    pub fn samples(&self, f: &Path, rate: u32, most: u32) -> Res<Vec<f32>> {
+        let mut ch = self.cmd().args(["-v", "error", "-i"]).arg(f).args(["-map", "0:a:0", "-t", &most.to_string(), "-ac", "1", "-ar", &rate.to_string(), "-c:a", "pcm_s16le", "-f", "wav", "pipe:1"]).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().say("FFmpeg did not start")?;
+        let mut b = vec![]; let r = ch.stdout.take().unwrap().take(rate as u64 * 2 * most as u64 + 4096).read_to_end(&mut b); let _ = ch.kill(); let _ = ch.wait(); r.say("The song could not be decoded")?; let at = b.windows(4).take(4096).position(|w| w == b"data").ok_or(DAMAGED)? + 8; if at >= b.len() { return Err(DAMAGED.into()); }
+        Ok(b[at..].chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]]) as f32 / 32768.).collect())
+    }
     /// decodes the whole file without writing anything
     pub fn check(&self, f: &Path, seconds: f64, cancel: &AtomicBool, at: impl FnMut(f64)) -> Res<()> { let mut c = self.cmd(); c.args(["-v", "error", "-progress", "pipe:1", "-i"]).arg(f).args(["-map", "0:a:0", "-f", "null", "-"]); let (p, e) = self.work(c, seconds, cancel, at)?; if p <= 0. { return Err(DAMAGED.into()); } if seconds > 2. && p < seconds * 0.9 { return Err(format!("The file is cut short: {p:.0} of {seconds:.0} seconds could be read.")); } let bad = e.lines().filter(|l| l.contains("Error") || l.contains("invalid") || l.contains("Invalid") || l.contains("missing")).count(); if bad > 25 { return Err("Parts of this file are damaged.".into()); } Ok(()) }
 }

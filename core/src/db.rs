@@ -14,6 +14,7 @@ pub fn open(file: &Path) -> Res<Connection> {
       CREATE TABLE IF NOT EXISTS inbox(path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime INTEGER NOT NULL);").say("The library database could not be prepared")?;
     // libraries made by 1.0 have no licence column
     if c.prepare("SELECT licence FROM tracks LIMIT 0").is_err() { c.execute("ALTER TABLE tracks ADD COLUMN licence TEXT NOT NULL DEFAULT ''", []).say("The library database could not be brought up to date")?; }
-    c.execute_batch("PRAGMA user_version=2;").say("The library database could not be prepared")?;
+    crate::music::prepare(&c)?; crate::lists::prepare(&c)?; crate::listen::prepare(&c)?;
+    c.execute_batch("PRAGMA user_version=5;").say("The library database could not be prepared")?;
     Ok(c)
 }

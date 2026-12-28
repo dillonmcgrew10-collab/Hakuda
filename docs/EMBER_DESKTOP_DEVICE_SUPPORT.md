@@ -2,12 +2,12 @@
 
 | Device | Level | Why |
 |---|---|---|
-| iPod nano 3rd generation, 4 GB | **Fully supported** | EMBER runs on it, up to 4.7.1, confirmed by the owner on 27 December 2026 |
+| iPod nano 3rd generation, 4 GB | **Fully supported** | EMBER runs on it, up to 4.9, confirmed by the owner on 27 December 2026 |
 | iPod nano 3rd generation, 8 GB | **Experimental** | Same family. Nobody has tried EMBER on one, and its storage chip may not be readable |
 | iPod 3G, 4G, photo, mini, video, classic, nano 1G, 2G, 4G to 7G, shuffle | **Unsupported** | Recognised by USB ID only. EMBER has no version for them. Nothing is written to them |
 | Anything else from Apple | **Unknown** | Left alone |
 
-"Fully supported" is about EMBER on that model. EMBER DESKTOP itself has found the owner's iPod and installed EMBER 4.7 on it (27 December 2026). **Copying songs to a real iPod is not confirmed.** See below.
+"Fully supported" is about EMBER on that model. EMBER DESKTOP itself has found the owner's iPod and installed EMBER 4.7 on it (27 December 2026). **Copying songs works on it too:** ten songs copied with 1.6.0 are in EMBER's own list. **Playlists (from 1.7.0) are not tried on the real iPod yet.** See below.
 
 ## Needed for an install
 - USB ID 05AC:1262, seen as a drive
@@ -37,8 +37,9 @@ In this order. Tick what works.
 - [ ] Device Manager finds the iPod, with the right size and the version that Settings, About shows on the iPod
 - [ ] *Check files* in Firmware Installer says all 45 files match
 - [ ] That version is marked *Has run on your iPod*. If it is newer than 4.5, its zip has to be in Downloads first, and the battery level looks right
-- [ ] Copy **one** song, eject, wait for EMBER, connect again: *In the list*
+- [x] Copy **one** song, eject, wait for EMBER, connect again: *In the list*. Ten songs, 27 December
 - [ ] The song plays, with its cover
+- [ ] Playlists: make one here, *Sync*, eject, play it on the iPod. Add a song to it there, connect, *Sync*: is the song here too?
 - [ ] *Install again* with the same version. It changes nothing, but tries every step
 - [x] Only then: a newer version. Done with 4.7 on 27 December; the steps above were not reported one by one
 

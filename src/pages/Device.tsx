@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { api, message } from '../api'
 import { useStore } from '../store'
 import type { IndexCheck, Support } from '../types'
 import { Blocks, Burst, Button, bytes, Chip, Cut, Drops, Empty, Panel } from '../ui'
@@ -8,7 +8,7 @@ export function DeviceManager() {
   const s = useStore(), d = s.device, [ix, setIx] = useState<IndexCheck | null>(null), [prof, setProf] = useState<{ id: string; model: string; generation: string; support: Support; note: string }[]>([])
   useEffect(() => { api.profiles().then(setProf).catch(() => {}) }, [])
   const disk = d?.mode === 'disk', key = disk ? d!.key : null
-  useEffect(() => { setIx(null); if (key) api.indexCheck(key).then(setIx).catch(() => {}) }, [key, s.activity.length])
+  useEffect(() => { setIx(null); if (key) api.indexCheck(key).then(setIx).catch(e => setIx({ found: false, reason: message(e), tracks: 0, recognised: 0, waiting: [] })) }, [key, s.activity.length])
   return <><div className="head"><Cut text="My iPod" size={56} /><div className="tools"><Button icon="ic-refresh" onClick={() => s.run('refresh', api.refreshDevices, l => l.length ? null : 'No iPod found.')}>Look again</Button>{disk && <Button icon="ic-power" primary disabled={!!s.busy} onClick={() => s.run('eject', () => api.eject(d!.key), () => 'Safe to unplug. EMBER comes back by itself.')}>Eject</Button>}</div></div>
     <div className="scroll">
       {s.devices.length > 1 && <div className="rowline" style={{ marginBottom: 16 }}>{s.devices.map((x, i) => <Button key={x.key} seed={i} primary={x.key === d?.key} onClick={() => s.choose(x.key)}>{x.model} {x.drive ?? ''}</Button>)}</div>}

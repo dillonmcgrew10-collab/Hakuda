@@ -1,16 +1,18 @@
 EMBER DESKTOP is free software: GNU General Public License, version 2 or later (GPL-2.0.txt).
 Some of its Rust libraries are under Apache-2.0, so the finished program as a whole is
-passed on under version 3 (GPL-3.0.txt). The complete source is in EMBER-DESKTOP-Source.zip.
+passed on under version 3 (GPL-3.0.txt). The complete source is in EMBER-DESKTOP-1.8.1-Source.zip.
 The Rust libraries are named with their exact versions in Cargo.lock and libraries.txt.
 
 Every source package named here is next to the installer, on the same page:
 https://github.com/dillonmcgrew10-collab/Hakuda/releases
 
 EMBER (firmware\*.zip): GPL version 2 or later. Drivers, kernel and sound decoders are from
-Rockbox, https://www.rockbox.org. Source: EMBER-4.7-Source.zip and EMBER-4.5-Source.zip.
+Rockbox, https://www.rockbox.org. Source: EMBER-4.9-Source.zip and EMBER-4.5-Source.zip.
 Both make the same files again, byte for byte.
-mks5lboot.exe and the .dfu files (dfu\): Rockbox tools, GPL version 2 or later, with libusb (LGPL 2.1,
-https://libusb.info). Source: EMBER-4.5-Source.zip, folder loader.
+The .dfu files (dfu\): Rockbox tools, GPL version 2 or later. Source: EMBER-4.9-Source.zip, folder loader.
+mks5lboot.exe (dfu\, and tools\ in the EMBER packages): GPL version 2 or later, from Rockbox and
+https://github.com/giek2000/Nano3Rockbox, with libusb 1.0.27 (LGPL 2.1, https://libusb.info). Source and
+build script: mks5lboot-Source.zip. It makes the same file again, byte for byte.
 
 FFmpeg 7.1.1 with LAME 3.100 (ffmpeg\ffmpeg.exe): GNU Lesser General Public License, version 2.1 or
 later (LGPL-2.1.txt). It is a separate program that EMBER DESKTOP starts, and you may replace it with

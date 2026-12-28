@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import { api, on, onDrop, message } from './api'
 import type * as T from './types'
+export interface Act { label: string; run: () => void }
 interface Store {
   info: T.AppInfo | null; settings: T.Settings | null; save: (p: Partial<T.Settings>) => Promise<void>
   devices: T.Device[]; device: T.Device | null; choose: (k: string) => void; tracks: T.Track[]; reload: () => Promise<void>
@@ -8,7 +9,7 @@ interface Store {
   queue: T.QueueState; activity: T.Activity[]; progress: T.Progress | null; busy: string | null
   upd: T.UpdateState | null; look: () => Promise<void>; updating: T.Updating | null; news: 'app' | 'ember' | null; showNews: (w: 'app' | 'ember' | null) => void; getApp: () => void; getEmber: () => void
   run: <R>(name: string, f: () => Promise<R>, ok?: (r: R) => string | null) => Promise<R | undefined>
-  known: boolean; playing: number | null; play: (t: T.Track) => void; hush: () => void; say: (text: string, bad?: boolean) => void; toasts: { id: number; text: string; bad: boolean }[]; go: (s: string, arg?: string) => void; section: string; arg?: string
+  known: boolean; libraryRead: boolean; say: (text: string, bad?: boolean, act?: Act) => void; toasts: { id: number; text: string; bad: boolean; act?: Act }[]; go: (s: string, arg?: string) => void; section: string; arg?: string
 }
 /** "4.10" is newer than "4.9" */
 export const newer = (a: string, b: string) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false }
@@ -21,11 +22,11 @@ export function Provider({ children }: { children: ReactNode }) {
   const [tracks, setTracks] = useState<T.Track[]>([]), [queue, setQueue] = useState<T.QueueState>({ paused: false, jobs: [] })
   const [activity, setActivity] = useState<T.Activity[]>([]), [progress, setProgress] = useState<T.Progress | null>(null), [busy, setBusy] = useState<string | null>(null)
   const [toasts, setToasts] = useState<Store['toasts']>([]), [place, setPlace] = useState<{ s: string; arg?: string }>({ s: new URLSearchParams(location.search).get('s') || '' })
-  const [packages, setPackages] = useState<T.Package[]>([]), n = useRef(0)
-  const say = useCallback((text: string, bad = false) => { const id = ++n.current; setToasts(t => [...t.slice(-3), { id, text, bad }]); setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), bad ? 9000 : 4500) }, [])
+  const [packages, setPackages] = useState<T.Package[]>([]), n = useRef(0), [libraryRead, setLibraryRead] = useState(false)
+  const say = useCallback((text: string, bad = false, act?: Act) => { const id = ++n.current, off = () => setToasts(t => t.filter(x => x.id !== id)); setToasts(t => [...t.slice(-3), { id, text, bad, act: act && { ...act, run: () => { off(); act.run() } } }]); setTimeout(off, bad || act ? 9000 : 4500) }, [])
   const [upd, setUpd] = useState<T.UpdateState | null>(null), [updating, setUpdating] = useState<T.Updating | null>(null), [news, showNews] = useState<'app' | 'ember' | null>(null)
   const loadUpd = useCallback(async () => { const u = await api.updateState(); setUpd(u); if (u.said) say(u.said.text, u.said.bad) }, [say])
-  const reload = useCallback(async () => { const [t, a] = await Promise.all([api.tracks(), api.activity()]); setTracks(t); setActivity(a) }, [])
+  const reload = useCallback(async () => { const [t, a] = await Promise.all([api.tracks(), api.activity()]); setTracks(t); setActivity(a); setLibraryRead(true) }, [])
   const loadPackages = useCallback(async () => setPackages(await api.packages()), [])
   useEffect(() => { if (settings) loadPackages().catch(() => {}) }, [settings?.offer_simulator_builds, settings?.firmware_dir, loadPackages])
   useEffect(() => {
@@ -49,9 +50,5 @@ export function Provider({ children }: { children: ReactNode }) {
   const [known, setKnown] = useState(() => { try { return localStorage.getItem('ember.known') === '1' } catch { return false } })
   const met = devices.some(d => d.firmware?.kind === 'ember') || activity.some(a => a.kind === 'sync')
   useEffect(() => { if (met && !known) { setKnown(true); try { localStorage.setItem('ember.known', '1') } catch { /* asked again next time */ } } }, [met, known])
-  // listening to a song of the library
-  const sound = useRef<HTMLAudioElement | null>(null), turn = useRef(0), [playing, setPlaying] = useState<number | null>(null)
-  const hush = () => { turn.current++; const a = sound.current; sound.current = null; if (a) { a.pause(); URL.revokeObjectURL(a.src) } setPlaying(null) }
-  const play = async (t: T.Track) => { hush(); const mine = turn.current; setPlaying(t.id); try { const b = await api.song(t.id); if (mine !== turn.current) return; const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))); sound.current = a; a.onended = hush; await a.play() } catch (e) { if (mine !== turn.current) return; hush(); say(typeof e === 'string' ? e : 'This song cannot be played here.', true) } }
-  return <C.Provider value={{ known, playing, play, hush, upd, look, updating, news, showNews, getApp, getEmber, packages, update, loadPackages, info, settings, save, devices, device, choose, tracks, reload, queue, activity, progress, busy, run, say, toasts, go: (s, arg) => setPlace({ s, arg }), section: place.s, arg: place.arg }}>{children}</C.Provider>
+  return <C.Provider value={{ known, libraryRead, upd, look, updating, news, showNews, getApp, getEmber, packages, update, loadPackages, info, settings, save, devices, device, choose, tracks, reload, queue, activity, progress, busy, run, say, toasts, go: (s, arg) => setPlace({ s, arg }), section: place.s, arg: place.arg }}>{children}</C.Provider>
 }

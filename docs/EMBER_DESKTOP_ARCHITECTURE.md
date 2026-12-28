@@ -14,6 +14,9 @@ core/                engine, no window. Everything here can be tested by itself
   src/files.rs       copying with read-back
   src/audio.rs       FFmpeg, tags, covers
   src/library.rs     the collection
+  src/music.rs       playlists, loved songs, history, the last queue
+  src/lists.rs       playlists on the iPod, both ways
+  src/listen.rs      measures a song: tempo, energy, bass. Sumi's notes
   src/queue.rs       Music Studio's worker
   src/link.rs        links
   src/inbox.rs       the watched folder
@@ -25,6 +28,8 @@ core/                engine, no window. Everything here can be tested by itself
 signing/             the signed release list, and the tool EMBER RELEASE
 src-tauri/           the window's commands, and resources/
 src/                 the interface. ui.tsx and style.css are the design system
+  live/              movement and Sumi: see EMBER_DESKTOP_VISUAL_OVERHAUL
+  music/             player and playlists: see EMBER_MUSIC_EXPERIENCE_REPORT
 ```
 The interface calls commands and gets a value or a plain sentence back. Events go the other way: `devices`, `queue`, `library`, `progress`, `notice`.
 
@@ -94,6 +99,18 @@ EMBER has no database to write to. It walks the folders itself and keeps the res
 3. After the eject, EMBER writes its list. At the next connection the app reads that list. Only songs found **there** are shown as recognised.
 
 Apple's own music database is not touched. iPods without EMBER cannot be synchronized.
+
+### Playlists
+EMBER keeps each playlist as `/Playlists/<name>.m3u8`, one path to a line, and changes these files itself. `lists.rs` follows its rules (`resolve`, `em_pl_*` in `player.c`): names of at most 46 bytes, 64 files, 2,000 songs.
+
+1. The table `on_ipod` holds what each file said when both sides last met, one line per song: its path and its number in the library.
+2. What differs from that on the iPod was done there. It is done to the playlist here, in one step with the note that it was, so that a pulled cable cannot do it twice.
+3. The file is then written from the playlist here, only with songs that are on the iPod by now. Songs that only the iPod has keep their place in the file.
+4. A file is written under another name, read back, and only then renamed.
+
+A missing file means deleted on the iPod, a missing folder means an iPod set up anew. The first deletes nothing here, the second writes everything again. A file changed by somebody is copied to the backups before it is replaced or removed. `sync::plan` shows all this and changes nothing; `sync::run` copies songs first and playlists last.
+
+**If EMBER ever changes the folder, the ending or the limits, `lists.rs` has to follow.**
 
 ## Adding an iPod model
 1. Add a file in `core/profiles/` with USB IDs, model code and number, format, sizes with their support level, and limits.

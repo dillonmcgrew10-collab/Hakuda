@@ -19,6 +19,7 @@ export const onDrop = (f: (paths: string[]) => void) => { if (demo) return () =>
 export const chooseFiles = async (name: string, extensions: string[], multiple = true): Promise<string[]> => { const r = await pick({ multiple, filters: [{ name, extensions }] }); return r === null ? [] : Array.isArray(r) ? r : [r] }
 export const chooseFolder = async (at?: string): Promise<string | null> => (await pick({ directory: true, defaultPath: at })) as string | null
 export const artUrl = (t: T.Track) => demo ? '' : convertFileSrc(`${t.id}-${t.art_rev}`, 'art')
+export const coverUrl = (p: T.Playlist) => demo ? '' : convertFileSrc(`p${p.id}-${p.rev}`, 'art')
 export const api = {
   info: () => invoke<T.AppInfo>('app_info'),
   settings: () => invoke<T.Settings>('get_settings'),
@@ -37,6 +38,17 @@ export const api = {
   verifyFirmware: (key: string) => invoke<string>('verify_firmware', { key }),
   dfu: () => invoke<T.DfuState>('dfu_state'),
   dfuSend: (action: string, confirm: string, nano3g: boolean) => invoke<string>('dfu_send', { action, confirm, nano3g }),
+  music: () => invoke<T.MusicState>('music_state'),
+  playlistSave: (id: number | null, change: T.PlaylistChange, tracks: number[]) => invoke<T.Playlist>('playlist_save', { id, change, tracks }),
+  playlistArrange: (id: number, tracks: number[]) => invoke<T.Playlist>('playlist_arrange', { id, tracks }),
+  playlistCopy: (id: number) => invoke<T.Playlist>('playlist_copy', { id }),
+  hear: (id: number) => invoke<T.Heard | null>('hear', { id }), sumiNotes: () => invoke<T.SumiNotes>('sumi_notes'), sumiReview: (id: number, review: T.Review) => invoke<void>('sumi_review', { id, review }), sumiForget: () => invoke<void>('sumi_forget'),
+  playlistIpod: (key: string, id: number, on: boolean) => invoke<void>('playlist_ipod', { key, id, on }),
+  songsFromIpod: (key: string, paths: string[]) => invoke<number>('songs_from_ipod', { key, paths }),
+  playlistAway: (id: number, away: boolean) => invoke<void>('playlist_away', { id, away }),
+  love: (id: number, on: boolean) => invoke<void>('love', { id, on }),
+  played: (id: number, list: number | null) => invoke<void>('played', { id, list }),
+  keep: (key: 'player' | 'searches' | 'sumi', value: unknown) => invoke<void>('keep', { key, value }),
   song: (id: number) => invoke<ArrayBuffer>('song', { id }),
   tracks: () => invoke<T.Track[]>('tracks'),
   editTags: (ids: number[], tags: T.TagEdit, only: string[]) => invoke<void>('edit_tags', { ids, tags, only }),

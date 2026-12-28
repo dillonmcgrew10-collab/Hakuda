@@ -5,7 +5,7 @@ import { UpdateStrips } from './Updates'
 import { guideStep } from './Guide'
 export function Dashboard() {
   const s = useStore(), d = s.device, fresh = !s.known && d?.firmware?.kind !== 'ember', has = d?.firmware?.kind === 'ember' && !s.update, working = s.queue.jobs.filter(j => j.state === 'working' || j.state === 'waiting'), recent = [...s.tracks].sort((a, b) => b.added - a.added).slice(0, 4)
-  const acts = ([[s.update ? `Update to ${s.update.version}` : 'Install EMBER', 'sy-flame', 'firmware', s.update ? undefined : 'guide'], ['Add music', 'ic-plus', 'studio'], ['Music library', 'sy-album', 'library'], ['Copy to iPod', 'sy-shuffle', 'sync'], ['My iPod', 'ic-usb', 'device']] as [string, string, string, string?][]).filter(a => a[2] !== 'firmware' || !has && (d || fresh))
+  const acts = ([[s.update ? `Update to ${s.update.version}` : 'Install EMBER', 'sy-flame', 'firmware', s.update ? undefined : 'guide'], ['Add music', 'ic-plus', 'studio'], ['Music', 'sy-song', 'music'], ['Sync iPod', 'sy-shuffle', 'sync', d?.mode === 'disk' && d.firmware?.kind === 'ember' ? 'now' : undefined], ['My iPod', 'ic-usb', 'device']] as [string, string, string, string?][]).filter(a => a[2] !== 'firmware' || !has && (d || fresh))
   const main = s.update || fresh ? 'firmware' : d ? 'sync' : 'studio'
   return <><div className="head"><Cut text={d ? 'Connected' : 'EMBER'} size={58} /></div>
     <div className="scroll">

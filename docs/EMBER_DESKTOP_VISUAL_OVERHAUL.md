@@ -1,13 +1,13 @@
 # EMBER DESKTOP: visual overhaul
 
-Version 1.3.0, 27 December 2026. Part of EMBER DESKTOP.
+Version 1.5.0, 27 December 2026. The movement came with 1.3.0; Sumi was drawn anew, talks and meows from 1.5.0. From 1.6.0 she is quieter, and nods to the music. **From 1.8.0 she walks around, rates songs and remembers: [EMBER_SUMI](EMBER_SUMI.md).** Where this note says something else about Sumi, that one counts. Part of EMBER DESKTOP.
 
 ## The idea
 **Cut paper that remembers being liquid.** At rest every shape is EMBER's old cut-paper shape, to the pixel. Touched, its corners melt, it gives way, and it sets sharp again. So the look stays EMBER's, and the liquid is in the movement.
 
-**Sumi** is the only thing with colour. *Sumi* is the Japanese word for ink, and for charcoal.
+**Sumi** lives in it, a cat-eared girl in pen and ink. *Sumi* is the Japanese word for ink, and for charcoal.
 
-Picture: `EMBER/pictures/EMBER-DESKTOP-Sumi.png` in the owner's notes.
+Picture: `EMBER/pictures/EMBER-DESKTOP-Sumi-1.5.png` in the owner's notes.
 
 ## What was improved
 | Where | Before | Now |
@@ -31,28 +31,37 @@ The opening itself is untouched: a drop falls, splashes, becomes the eye, and th
 - **Small drops** fly off when a main button is pressed.
 
 ## Sumi
-**Look.** Long hair that runs from plum to pink like ink in water, large plum and rose eyes with the ring of EMBER's eye in them, a pin in the shape of that eye, headphones, an open white cardigan over a black shirt with comic dots, and one strand that ends in a drop. A white rim, as if cut from paper. An original character: Yuri and Sakura were a starting point for mood and colour, and nothing of their faces, hair styles or clothes was used.
+**Look.** A pen drawing out of a sketchbook, cut from white paper: tall eyes inked in solid with a bite out of each, a small cat mouth with a fang, whiskers, long torn hair, a wrapped robe, and a pin with EMBER's eye. Cat ears that show her mood, and a striped tail. Black, white and grey only. The owner chose this out of many drawings: proportions and pen style follow the old "moe" sketches he sent. An original character; no known one was copied.
+
+**The flipbook.** Every line is worked out afresh about six times a second, a hair's breadth off, so the drawing trembles as if drawn by hand.
 
 **Character.** Curious, helpful, a little playful. She looks up from her work when you come near.
 
-**Where.** Behind the strip that shows the iPod, in the corner that was empty. Her size follows the space, and she covers no control. What she says lies over the page for a few seconds and lets clicks through.
+**Where.** Behind the strip that shows the iPod, in the corner that was empty. Her size follows the space, and she covers no control. What she says by herself lies over the page for a few seconds and lets clicks through. A talk you started has two answers to press, and ends when you click anywhere else.
 
 | When | She |
 |---|---|
 | The app opens | Rises out of the strip with a splash, and waves |
-| Nothing happens | Breathes, blinks, sometimes twice, glances about, hums, smiles, winks. Now and then the drop in her hair lets one go |
-| The cursor moves | Follows it with eyes and head |
-| You point at her, or stroke her head | Smiles; closes her eyes and shows a heart |
-| You click her | One of four reactions, and a hint that fits what is going on |
+| Nothing happens | Breathes, blinks, sometimes twice, glances about, smiles, winks. An ear twitches, the tail sways |
+| The cursor moves | Follows it with eyes and head. The nearer ear turns to it |
+| You stroke her head to and fro | Closes her eyes and purrs |
+| You click her head, an ear, her nose, a cheek, a paw, her tail or her hair | Seven different reactions, from a blush to a puffed-up tail, each with a sound and a line |
+| You click her seven times in a row | Has had enough, for five seconds |
+| You click her asleep | Yawns, and denies it |
 | An iPod is connected or goes | Excited, waves; curious |
 | Songs are converted, copied, installed | Thinks, and looks up now and then |
-| It is finished, or something failed | Happy; confused |
+| A song of the library is played | Happy, with a note |
+| It is finished, or something failed | Happy; confused. She says so, without a sound |
 | Nobody is there for two minutes | Gets sleepy, then falls asleep. Wakes when the cursor moves |
+
+**Talking.** Her words appear letter by letter, and her mouth moves with them. Two answers wait below: a tip that is true and fits the moment, or a chat. She knows the titles in the library and the time of day. All lines are in `talk.ts`.
+
+**Her voice.** Meow, mew, mrrp, mrow, a yawn and a purr. They are made by the app out of a buzzing tone whose pitch bends; there are no recordings. From 1.6.0 they are about a fifth as loud, because the owner found them too loud, and silent while music plays. **She only makes a sound when you touch her**, never by herself. Settings, Appearance, *Sumi's voice* switches it off.
 
 **Sending her away.** The small button beside her, or Settings, Appearance. A drop stays on the strip; press it and she comes back. The app remembers.
 
 ## How it works
-No new libraries. All of it is in `src/live`, about 630 lines.
+No new libraries. All of it is in `src/live`, about 680 lines.
 
 | File | Does |
 |---|---|
@@ -63,10 +72,12 @@ No new libraries. All of it is in `src/live`, about 630 lines.
 | `nav.tsx` | The strip in the menu |
 | `water.ts` | The background, one small WebGL shader |
 | `spray.ts` | Flying drops |
-| `sumi.ts` | Drawing her, from paths. No pictures. Hair is 13 chains that hang from the head and swing |
-| `Companion.tsx` | Her behaviour, and her place in the window |
+| `sumi.ts` | Drawing her with a pen, line by line. No pictures |
+| `talk.ts` | Everything she says, and which answer leads where |
+| `voice.ts` | Her sounds |
+| `Companion.tsx` | Her behaviour, the bubble, and her place in the window |
 
-Her pose is 22 numbers: how far the eyes are open, where they look, the mouth, the brows and so on. A mood is a set of targets, and springs carry the face there, so moods flow into each other. New moods go into `MOODS` in `sumi.ts`. `tools/look` shows them all while `npm run dev` runs.
+Her pose is 18 numbers: how far the eyes are open, where they look, each ear, the mouth, the tail and so on. A mood is a set of targets, and springs carry the face there, so moods flow into each other. New moods go into `MOODS` in `sumi.ts`. `tools/look` holds the drawings she was chosen from.
 
 ## Less motion
 | Setting | Effect |
@@ -77,23 +88,24 @@ Her pose is 22 numbers: how far the eyes are open, where they look, the mouth, t
 ## Speed
 - Nothing runs while the window is hidden. Without the focus, everything slows down.
 - The background is drawn 24 times a second. **It times itself: if a picture takes more than 6 ms, it switches itself off** and the old still background stays.
-- Sumi is drawn 24 times a second at rest, 60 when something happens, 12 asleep. One drawing: about 0.35 ms.
-- **1.2.0 used nothing when idle; this version uses a little, always.** Measured only on a computer without a graphics card, the worst case: about a third of one processor core at rest, mostly for putting the picture together. A graphics card does that part, so a normal PC should need far less. **Not measured there yet.**
+- Sumi is drawn 15 times a second at rest, 36 when something happens, 8 asleep. One drawing: about 2.7 ms on a computer without a graphics card. The old one took 0.35 ms: a pen has many lines.
+- **1.2.0 used nothing when idle; since 1.3.0 a little is used, always.** Measured with 1.3.0, only on a computer without a graphics card, the worst case: about a third of one processor core at rest, mostly for putting the picture together. A graphics card does that part, so a normal PC should need far less. **Not measured there yet.**
 
 ## Tested
 | Test | Result |
 |---|---|
-| Engine | 41 and 5 checks, passed |
-| The real window on Linux, clicked through | 73 checks, passed; 4 are new |
+| Engine | 42 and 5 checks, passed |
+| The real window on Linux, clicked through | 93 checks, passed; 8 are about Sumi |
 | 40 quick section changes with a wandering cursor | Nothing left behind |
 | Keyboard, Simple mode, less motion, smallest window | Work |
+| Her sounds | Measured: the pitch rises and falls as in a real meow, all about equally loud, none too loud. The owner has heard them: too loud, so turned down in 1.6.0 |
 | Windows installer | Builds. **Not run on Windows** |
 
 Repaired on the way, both older than this version: in a small window menu entries were white on white, and the right half of Settings was cut off.
 
 ## Not done
 - Seen on a real Windows PC, or with a real iPod.
-- Sound for the drops, and a voice. Not asked for, and easily annoying.
+- Sound for the drops.
 - Sumi in EMBER on the iPod itself.
 - Mixing the liquid into long lists. Scrolling stays plain, so that it stays fast.
 
@@ -102,7 +114,7 @@ Repaired on the way, both older than this version: in a small window menu entrie
 2. A larger Sumi in *About EMBER*, with her moods to try.
 3. Seasonal details, such as a scarf in winter.
 4. Sumi holding the cover of the song that was just added.
-5. More hints, drawn from questions people really ask.
+5. More lines and hints, drawn from questions people really ask.
 
 ## Inspiration
 Principles only; no artwork or code was copied. Most were read in part.

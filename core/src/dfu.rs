@@ -1,10 +1,11 @@
-//! The boot loader. The images and mks5lboot.exe are the ones from the iPod-Boot-Kit that worked on the owner's iPod.
+//! The boot loader. The images are the ones from the iPod-Boot-Kit that worked on the owner's iPod. mks5lboot.exe is
+//! built again since 1.8.1, from mks5lboot-Source.zip: the exact source of the first one was never published.
 //! mks5lboot reports that an image was sent, not that it ran: only the iPod's own screen shows that.
 use crate::{activity, engine::Engine, files, Res, Say};
 use serde::Serialize; use std::{fs, process::{Command, Stdio}, time::{Duration, Instant}};
 #[derive(Serialize, Default, PartialEq, Debug)] pub struct State { pub present: bool, pub count: usize }
 struct Act { id: &'static str, file: &'static str, sha: &'static str, word: &'static str, after: &'static str }
-const TOOL: &str = "20a83fd8b829fd2fc80839c6ec0754650bb9b818646588bfcaf2d5b06242d960";
+const TOOL: &str = "8ff07ea1516c8aae107bc06d43f827d45e3b97343621ca53872799e83e4dbeb8";
 const ACTS: [Act; 4] = [
     Act { id: "check", file: "check.dfu", sha: "f4f7f623e8d66339cf11506a3a75addb0d3df6fc855cf75c321157479fe8d2ee", word: "", after: "EMBER can run on it only if the line that starts with verdict says OK, validated chip. If Windows offers to format a disk, choose Cancel." },
     Act { id: "try", file: "boot.dfu", sha: "7a5d25fc18adc58ce518f02301a88232c1b52f99e267d55e735153a3a0d9dc03", word: "", after: "The iPod should start EMBER now. After a restart it is as it was." },

@@ -1,0 +1,4 @@
+<body style="margin:0;background:#000"><canvas id=c width=1800 height=1120></canvas><script type=module>
+import {draw,MOODS,REST} from '/src/live/sumi.ts'
+const g=c.getContext('2d');let i=0;for(const m of ['calm','listening','dancing','impressed','unimpressed','sly','sad','cheer','sleepy','cross']){const f=MOODS[m],x=i%5*360+165,y=(i/5|0)*560+290;g.save();g.beginPath();g.rect(i%5*360,(i/5|0)*560,360,540);g.fillStyle='#444';g.fill();g.clip();g.translate(x,y);g.scale(.8,.8);draw(g,{...REST,...f},{eyes:f.eyes??'open',lips:f.lips??'cat',time:1,frame:0});g.restore();g.fillStyle='#fff';g.font='22px sans-serif';g.fillText(m,i%5*360+8,(i/5|0)*560+24);i++}
+window.done=1</script>

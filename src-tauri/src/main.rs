@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! The window. Every command hands its work to ember-core and returns either a value or a plain sentence.
-use ember_core::{activity, device::{self, Device}, dfu, engine::Engine, firmware, inbox, free, library, link, profiles, queue, settings::Settings, sync, update, Res};
+use ember_core::{listen, lists, activity, device::{self, Device}, dfu, engine::Engine, firmware, inbox, free, library, link, music, profiles, queue, settings::Settings, sync, update, Res};
 use std::{path::PathBuf, sync::Arc};
 use tauri::{Emitter, Manager, State};
 type E<'a> = State<'a, Arc<Engine>>;
@@ -10,6 +10,18 @@ async fn go<T: Send + 'static>(e: E<'_>, f: impl FnOnce(&Engine) -> Res<T> + Sen
 #[tauri::command] async fn app_info(e: E<'_>) -> Res<Info> { go(e, |e| Ok(Info { version: env!("CARGO_PKG_VERSION").into(), ffmpeg: e.tool().ok().and_then(|t| t.version()), dfu_tool: dfu::available(e), data_dir: e.data.to_string_lossy().into(), log_file: ember_core::log::path().unwrap_or_default().to_string_lossy().into(), os: std::env::consts::OS, simulated: cfg!(feature = "sim") })).await }
 /// a song of the library, for listening to it in the window
 #[tauri::command] async fn song(e: E<'_>, id: i64) -> Res<tauri::ipc::Response> { go(e, move |e| { let t = library::one(&e.db(), id)?; std::fs::read(&t.path).map(tauri::ipc::Response::new).map_err(|_| "The file of this song is missing.".into()) }).await }
+#[tauri::command] async fn music_state(e: E<'_>) -> Res<music::State> { go(e, |e| music::state(&e.db())).await }
+#[tauri::command] async fn playlist_save(e: E<'_>, id: Option<i64>, change: music::Change, tracks: Vec<i64>) -> Res<music::Playlist> { go(e, move |e| music::save(e, id, &change, &tracks)).await }
+#[tauri::command] async fn playlist_arrange(e: E<'_>, id: i64, tracks: Vec<i64>) -> Res<music::Playlist> { go(e, move |e| music::arrange(e, id, &tracks)).await }
+#[tauri::command] async fn playlist_copy(e: E<'_>, id: i64) -> Res<music::Playlist> { go(e, move |e| music::copy(e, id)).await }
+#[tauri::command] async fn playlist_away(e: E<'_>, id: i64, away: bool) -> Res<()> { go(e, move |e| music::put_away(e, id, away)).await }
+#[tauri::command] async fn love(e: E<'_>, id: i64, on: bool) -> Res<()> { go(e, move |e| music::love(&e.db(), id, on)).await }
+#[tauri::command] async fn played(e: E<'_>, id: i64, list: Option<i64>) -> Res<()> { go(e, move |e| music::played(&e.db(), id, list)).await }
+#[tauri::command] async fn hear(e: E<'_>, id: i64) -> Res<Option<listen::Heard>> { go(e, move |e| listen::hear(e, id)).await }
+#[tauri::command] async fn sumi_notes(e: E<'_>) -> Res<listen::Notes> { go(e, |e| listen::notes(&e.db())).await }
+#[tauri::command] async fn sumi_review(e: E<'_>, id: i64, review: serde_json::Value) -> Res<()> { go(e, move |e| listen::review(&e.db(), id, &review)).await }
+#[tauri::command] async fn sumi_forget(e: E<'_>) -> Res<()> { go(e, |e| listen::forget(&e.db())).await }
+#[tauri::command] async fn keep(e: E<'_>, key: String, value: serde_json::Value) -> Res<()> { go(e, move |e| music::keep(&e.db(), &key, &value)).await }
 #[tauri::command] fn get_settings(e: E) -> Settings { e.settings() }
 #[tauri::command] async fn set_settings(e: E<'_>, settings: Settings) -> Res<Settings> { go(e, |e| e.set_settings(settings)).await }
 #[tauri::command] fn devices(e: E) -> Vec<Device> { e.devices() }
@@ -40,6 +52,8 @@ async fn go<T: Send + 'static>(e: E<'_>, f: impl FnOnce(&Engine) -> Res<T> + Sen
 #[tauri::command] async fn look_in_inbox(e: E<'_>) -> Res<usize> { go(e, |e| { inbox::look(e); std::thread::sleep(std::time::Duration::from_millis(700)); Ok(inbox::look(e)) }).await }
 #[tauri::command] fn queue_state(e: E) -> queue::State { e.queue.get() }
 #[tauri::command] fn queue_act(e: E, action: String, id: Option<u64>) -> Res<()> { e.queue.act(&e, &action, id) }
+#[tauri::command] async fn playlist_ipod(e: E<'_>, key: String, id: i64, on: bool) -> Res<()> { go(e, move |e| lists::want(e, &key, id, on)).await }
+#[tauri::command] async fn songs_from_ipod(e: E<'_>, key: String, paths: Vec<String>) -> Res<usize> { go(e, move |e| sync::fetch(e, &key, &paths)).await }
 #[tauri::command] async fn sync_plan(e: E<'_>, key: String) -> Res<sync::Plan> { go(e, move |e| { let d = e.fresh(&key)?; sync::plan(e, &d) }).await }
 #[tauri::command] async fn sync_run(e: E<'_>, key: String, add: Vec<i64>, remove: Vec<String>, confirm_remove: bool) -> Res<sync::Report> { go(e, move |e| sync::run(e, &key, &add, &remove, confirm_remove)).await }
 #[tauri::command] async fn update_state(e: E<'_>) -> Res<update::State> { go(e, |e| Ok(update::State { said: update::said(e), ..update::state(e) })).await }
@@ -58,14 +72,14 @@ fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.set_focus(); }))
         .plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_notification::init()).plugin(tauri_plugin_opener::init())
-        .register_asynchronous_uri_scheme_protocol("art", |ctx, req, out| { let e = ctx.app_handle().state::<Arc<Engine>>().inner().clone(); let id = req.uri().path().trim_start_matches('/').split('-').next().and_then(|x| x.parse::<i64>().ok()); std::thread::spawn(move || { let b = id.and_then(|i| library::art(&e, i)); let r = tauri::http::Response::builder(); out.respond(match b { Some(b) => r.header("Content-Type", "image/jpeg").header("Cache-Control", "max-age=31536000").body(b), None => r.status(404).body(vec![]) }.unwrap()) }); })
+        .register_asynchronous_uri_scheme_protocol("art", |ctx, req, out| { let e = ctx.app_handle().state::<Arc<Engine>>().inner().clone(); let p = req.uri().path().trim_start_matches('/').to_string(); std::thread::spawn(move || { let mut n = p.trim_start_matches('p').split('-').map_while(|x| x.parse::<i64>().ok()); let b = n.next().and_then(|i| if p.starts_with('p') { music::cover(&e, i, n.next()?) } else { library::art(&e, i) }); let r = tauri::http::Response::builder(); out.respond(match b { Some(b) => r.header("Content-Type", "image/jpeg").header("Cache-Control", "max-age=31536000").header("Access-Control-Allow-Origin", "*").body(b), None => r.status(404).body(vec![]) }.unwrap()) }); })
         .setup(|app| {
             let h = app.handle().clone(); let p = app.path(); let data = std::env::var_os("EMBER_DESKTOP_DATA").map(PathBuf::from).unwrap_or(p.app_local_data_dir()?); let res = [p.resource_dir()?.join("resources"), PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources")].into_iter().find(|d| d.join("firmware").is_dir()).unwrap_or_default(); let music = p.audio_dir().unwrap_or_else(|_| data.clone());
             let downloads = std::env::var_os("EMBER_DESKTOP_DOWNLOADS").map(PathBuf::from).or_else(|| p.download_dir().ok()).unwrap_or_default(); let e = Engine::new(data, res, music, downloads, device::port(), Box::new(move |n, v| { let _ = h.emit(n, v.clone()); if n == "notice" { let on = h.try_state::<Arc<Engine>>().map(|e| e.settings().notifications).unwrap_or(false); let hidden = h.get_webview_window("main").map(|w| !w.is_focused().unwrap_or(true)).unwrap_or(false); if on && hidden { use tauri_plugin_notification::NotificationExt; let _ = h.notification().builder().title("EMBER DESKTOP").body(v["text"].as_str().unwrap_or("")).show(); } } }))?;
             app.manage(e.clone()); e.start(); Ok(())
         })
         .on_window_event(|w, ev| if let tauri::WindowEvent::CloseRequested { api, .. } = ev { let e = w.state::<Arc<Engine>>(); if e.is_busy() { api.prevent_close(); let _ = w.emit("notice", serde_json::json!({"text":"Still working on the iPod. Wait until it is finished, or stop it first.","bad":true})); } })
-        .invoke_handler(tauri::generate_handler![app_info, get_settings, set_settings, devices, refresh_devices, profile_list, eject, index_check, packages, import_package, forget_package, find_packages, install, rollback, verify_firmware, dfu_state, dfu_send, song, tracks, edit_tags, remove_tracks, check_library, add_files, link_info, add_link, add_for_link, free_search, free_add, look_in_inbox, queue_state, queue_act, sync_plan, sync_run, cancel_sync, update_state, update_look, update_run, update_ember, update_stop, activity_list, open_path])
+        .invoke_handler(tauri::generate_handler![app_info, get_settings, set_settings, devices, refresh_devices, profile_list, eject, index_check, packages, import_package, forget_package, find_packages, install, rollback, verify_firmware, dfu_state, dfu_send, song, music_state, playlist_save, playlist_arrange, playlist_copy, playlist_away, playlist_ipod, songs_from_ipod, love, played, keep, hear, sumi_notes, sumi_review, sumi_forget, tracks, edit_tags, remove_tracks, check_library, add_files, link_info, add_link, add_for_link, free_search, free_add, look_in_inbox, queue_state, queue_act, sync_plan, sync_run, cancel_sync, update_state, update_look, update_run, update_ember, update_stop, activity_list, open_path])
         .build(tauri::generate_context!());
     match app { Ok(a) => a.run(|_, _| {}), Err(x) => { ember_core::warn!("could not start: {x}"); eprintln!("{x}"); tell(&format!("EMBER DESKTOP could not start.\n\n{x}\n\nIf this mentions WebView2, install the Microsoft Edge WebView2 Runtime from microsoft.com and try again.")); std::process::exit(1) } }
 }

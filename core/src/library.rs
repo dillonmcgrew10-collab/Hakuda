@@ -14,10 +14,18 @@ pub fn one(c: &Connection, id: i64) -> Res<Track> { c.query_row(&format!("SELECT
 fn tags(t: &Track) -> Tags { Tags { title: t.title.clone(), artist: t.artist.clone(), album: t.album.clone(), album_artist: t.album_artist.clone(), genre: t.genre.clone(), year: t.year, track: t.track, licence: t.licence.clone() } }
 fn home(dir: &Path, t: &Tags) -> PathBuf { let o = if t.album_artist.is_empty() { &t.artist } else { &t.album_artist }; names::song_path(o, &t.album, &t.title, t.track).split('/').fold(dir.to_path_buf(), |p, x| p.join(x)) }
 pub enum Added { New(i64), Same(i64) }
-pub fn known_source(c: &Connection, h: &str) -> Option<i64> { c.query_row("SELECT id FROM tracks WHERE source_hash=? OR audio_hash=? LIMIT 1", [h, h], |r| r.get(0)).optional().ok().flatten() }
+/// a song counts as known only while its file is there: adding a lost song again brings it back
+pub fn known_source(c: &Connection, h: &str) -> Option<i64> { c.query_row("SELECT id,path FROM tracks WHERE source_hash=? OR audio_hash=? LIMIT 1", [h, h], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))).optional().ok().flatten().filter(|(_, p)| Path::new(p).is_file()).map(|(id, _)| id) }
+/// The same song, whose file was lost: puts the file back under its old entry, so playlists and hearts stay.
+fn bring_back(e: &Engine, mp3: &Path, t: &Track, art: Option<Vec<u8>>) -> Res<Added> {
+    let art = art.and_then(|a| audio::cover(&a, e.settings().art_size).map_err(|x| crate::warn!("cover: {x}")).ok()); let g = tags(t); audio::write(mp3, &g, art.as_deref())?;
+    let _one = e.library.lock().unwrap(); let dst = files::free_name(home(&e.settings().music_dir, &g), |p| p.exists()); let hash = files::copy_checked(mp3, &dst, &AtomicBool::new(false), |_| {})?; let size = fs::metadata(&dst).say("The new file is gone")?.len();
+    e.db().execute("UPDATE tracks SET path=?,size=?,file_hash=?,has_art=?,art_rev=art_rev+1,broken=NULL WHERE id=?", params![dst.to_string_lossy(), size as i64, hash, art.is_some(), t.id]).say("The library could not be updated")?; Ok(Added::New(t.id))
+}
 /// Takes a finished MP3 from the workshop into the library. The original is never touched.
 pub fn take(e: &Engine, mp3: &Path, k: &Known, art: Option<Vec<u8>>, source: &str, source_hash: &str) -> Res<Added> {
-    let ah = audio::sound_hash(mp3)?; if let Some(id) = e.db().query_row("SELECT id FROM tracks WHERE audio_hash=?", [&ah], |r| r.get(0)).optional().say("The library could not be read")? { return Ok(Added::Same(id)); }
+    let ah = audio::sound_hash(mp3)?; let same: Option<i64> = e.db().query_row("SELECT id FROM tracks WHERE audio_hash=?", [&ah], |r| r.get(0)).optional().say("The library could not be read")?;
+    if let Some(id) = same { let t = one(&e.db(), id)?; return if Path::new(&t.path).is_file() { Ok(Added::Same(id)) } else { bring_back(e, mp3, &t, art) }; }
     let art = art.and_then(|a| audio::cover(&a, e.settings().art_size).map_err(|x| crate::warn!("cover: {x}")).ok()); audio::write(mp3, &k.tags, art.as_deref())?;
     let m = audio::read(mp3); let _one = e.library.lock().unwrap(); let dst = files::free_name(home(&e.settings().music_dir, &k.tags), |p| p.exists());
     let hash = files::copy_checked(mp3, &dst, &AtomicBool::new(false), |_| {})?; let size = fs::metadata(&dst).say("The new file is gone")?.len(); let t = &k.tags; let c = e.db();
@@ -35,7 +43,7 @@ pub fn edit(e: &Engine, ids: &[i64], v: &Edit, only: &[String]) -> Res<()> {
         let art = if has("art") { if v.remove_art { None } else { new_art.clone() } } else { audio::read(&f).art };
         // change a copy, then swap: a crash never leaves half a song
         let tmp = f.with_file_name(format!(".{}.edit", id)); let r = fs::copy(&f, &tmp).say("The file could not be changed").and_then(|_| audio::write(&tmp, &g, art.as_deref())).and_then(|_| if audio::sound_hash(&tmp)? == t.audio_hash { Ok(()) } else { Err("The sound would have changed, so nothing was saved.".to_string()) }); if let Err(x) = r { let _ = fs::remove_file(&tmp); return Err(x); }
-        let want = home(&s.music_dir, &g); let dst = if s.auto_organise && want != f { files::free_name(want, |p| p.exists() && p != f) } else { f.clone() }; if let Some(d) = dst.parent() { fs::create_dir_all(d).say("Could not make a folder")?; }
+        let want = home(&s.music_dir, &g); let dst = if s.auto_organise && want != f { files::free_name(want, |p| p.exists() && p != f && !same_file(p, &f)) } else { f.clone() }; if let Some(d) = dst.parent() { fs::create_dir_all(d).say("Could not make a folder")?; }
         fs::rename(&tmp, &dst).say("The file could not be replaced")?; let hash = files::sha_file(&dst)?; let size = fs::metadata(&dst).say("The file is gone")?.len();
         e.db().execute("UPDATE tracks SET title=?,artist=?,album=?,album_artist=?,genre=?,year=?,track=?,path=?,has_art=?,art_rev=art_rev+1,size=?,file_hash=? WHERE id=?", params![g.title, g.artist, g.album, g.album_artist, g.genre, g.year, g.track, dst.to_string_lossy(), art.is_some(), size as i64, hash, id]).say("The library could not be updated")?;
         if dst != f && !same_file(&dst, &f) { let _ = fs::remove_file(&f); tidy(&f, &s.music_dir); } }

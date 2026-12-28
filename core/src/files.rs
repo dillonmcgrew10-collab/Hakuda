@@ -34,9 +34,14 @@ pub fn copy_checked(src: &Path, dst: &Path, cancel: &AtomicBool, mut moved: impl
     if r.is_err() { let _ = fs::remove_file(&tmp); }
     r
 }
+/// The same care for a few lines of text
+pub fn write_checked(b: &[u8], dst: &Path) -> Res<()> {
+    let tmp = part_of(dst); let r = (|| -> Res<()> { if let Some(d) = dst.parent() { fs::create_dir_all(d).say("Could not make a folder")?; } let mut o = File::create(&tmp).say("Could not write to the iPod")?; o.write_all(b).say("Writing stopped. Is the iPod still connected, and is there room?")?; o.sync_all().say("Writing could not be finished")?; drop(o); if sha_stored(&tmp)? != sha(b) { return Err("It reads back differently from what was written".into()); } fs::rename(&tmp, dst).say("The file could not get its final name") })();
+    if r.is_err() { let _ = fs::remove_file(&tmp); } r
+}
 pub const STOPPED: &str = "Stopped";
 /// removes only our own unfinished copies
-pub fn sweep_parts(dir: &Path, depth: u32) { if depth > 8 { return; } if let Ok(d) = fs::read_dir(dir) { for e in d.flatten() { let n = e.file_name().to_string_lossy().to_string(); match e.file_type() { Ok(t) if t.is_dir() && !n.starts_with('.') => sweep_parts(&e.path(), depth + 1), Ok(t) if t.is_file() && n.starts_with('.') && n.ends_with(".mp3.part") => { let _ = fs::remove_file(e.path()); } _ => {} } } } }
+pub fn sweep_parts(dir: &Path, depth: u32) { if depth > 8 { return; } if let Ok(d) = fs::read_dir(dir) { for e in d.flatten() { let n = e.file_name().to_string_lossy().to_string(); match e.file_type() { Ok(t) if t.is_dir() && !n.starts_with('.') => sweep_parts(&e.path(), depth + 1), Ok(t) if t.is_file() && n.starts_with('.') && (n.ends_with(".mp3.part") || n.ends_with(".m3u8.part")) => { let _ = fs::remove_file(e.path()); } _ => {} } } } }
 /// a name that is still free: "Song.mp3", "Song (2).mp3" ...
 pub fn free_name(p: PathBuf, taken: impl Fn(&Path) -> bool) -> PathBuf { if !taken(&p) { return p; } let (s, e) = (p.file_stem().unwrap_or_default().to_string_lossy().to_string(), p.extension().unwrap_or_default().to_string_lossy().to_string()); (2..).map(|i| p.with_file_name(format!("{s} ({i}).{e}"))).find(|q| !taken(q)).unwrap() }
 #[cfg(test)] mod tests { use super::*;

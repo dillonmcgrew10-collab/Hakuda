@@ -53,10 +53,10 @@ export const Eye = ({ size }: { size: number }) => <i aria-hidden className="ico
 export const Drops = ({ size = 90, label }: { size?: number; label?: string }) => <div className="drops" role="status" aria-label={label ?? 'One moment'}><svg viewBox="0 0 120 120" width={size} height={size} aria-hidden><defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" /><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9" /></filter></defs><g filter="url(#goo)" fill="currentColor">{[0, 1, 2, 3, 4].map(i => <g key={i} transform={`rotate(${i * 72} 60 60)`}><circle cx="60" cy="60" r={[8, 6, 9, 7, 6.5][i]} style={{ animationDelay: i * 45 + 'ms' }} /></g>)}</g></svg><i className="ico eye" style={{ width: size * .74, height: size * .74 }} />{label && <span>{label}</span>}</div>
 
 /** a notice: gathers from a drop at the corner, and goes the same way */
-export function Toast({ t }: { t: { id: number; text: string; bad: boolean } }) {
+export function Toast({ t }: { t: { id: number; text: string; bad: boolean; act?: { label: string; run: () => void } } }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { const el = ref.current!, at = () => { const b = el.getBoundingClientRect(); return [b.right - 26, b.bottom + 6] as const }, off = form(el, ...at()); if (!t.bad) spray(at()[0], at()[1] - 14, 3, { up: 150 }); return () => { off(); melt(el, ...at()) } }, [])
-  return <div ref={ref}><Strip tone={t.bad ? 'paper' : 'ink'} seed={t.id}><Ink name={t.bad ? 'ic-bolt' : 'ic-check'} size={24} />{t.text}</Strip></div>
+  return <div ref={ref}><Strip tone={t.bad ? 'paper' : 'ink'} seed={t.id}><Ink name={t.bad ? 'ic-bolt' : 'ic-check'} size={24} />{t.text}{t.act && <button className="undo" onClick={t.act.run}>{t.act.label}</button>}</Strip></div>
 }
 
 /** corners that are a little off, always the same way for the same seed */
