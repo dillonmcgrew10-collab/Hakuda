@@ -1,0 +1,20 @@
+[
+ {
+  "version": "4.5",
+  "status": "confirmed",
+  "summary": "Confirmed working on the iPod by its owner on 27 December 2026. Sleeves for songs without a cover, Help in the settings, and it survives damaged songs and power cuts.",
+  "profile": "nano3g",
+  "file": "ember-4.5.zip",
+  "zip_sha256": "5394a533521f3565629c97cc56b3abea29ce4a329bebb79bb0e241a324ab3365",
+  "sha256": "ab43581ea99708605ce9d8fcc937e7050c8af28399d572e0e9ee7459f2987039"
+ },
+ {
+  "version": "4.3.2",
+  "status": "confirmed",
+  "summary": "Confirmed working on the iPod by its owner on 27 December 2026.",
+  "profile": "nano3g",
+  "file": "ember-4.3.2.zip",
+  "zip_sha256": "461f7a3ce37b8d3c29a70e5eac3f1974a8da094c95bf67112e11c2730b5dac1e",
+  "sha256": "ca391faca86a43cf89afece66e2cd6d8bb24b76f1c590c6aa40fd7dbdf6d78d6"
+ }
+]

@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id=c></canvas><script type=module>
+import{draw,Hair,REST,MOODS,placer}from'/src/live/sumi.ts'
+const q=new URLSearchParams(location.search),big=q.get('m'),names=big?big.split(','):Object.keys(MOODS),cols=+(q.get('n')||4),k=+(q.get('k')||.75)
+const c=document.getElementById('c'),g=c.getContext('2d');c.width=400*k*cols;c.height=420*k*Math.ceil(names.length/cols)
+names.forEach((n,i)=>{const p={...REST,...(MOODS[n]||{})};if(q.get('yaw'))p.yaw=+q.get('yaw');if(n==='excited')p.wave=1;const h=new Hair();h.settle(placer(p));g.save();g.setTransform(k,0,0,k,i%cols*400*k,(i/cols|0)*420*k);g.beginPath();g.rect(0,0,400,420);g.clip();if(i%3==2){g.fillStyle='#fff';g.fillRect(0,0,400,420)}draw(g,p,h,{time:0});g.restore()})
+document.title='ok'</script>

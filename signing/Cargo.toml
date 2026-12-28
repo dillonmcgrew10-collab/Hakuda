@@ -1,6 +1,6 @@
 [package]
 name = "ember-signing"
-version = "1.2.0"
+version = "1.4.0"
 description = "The signed release list of EMBER DESKTOP, and the tool that signs it"
 edition = "2021"
 license = "GPL-2.0-or-later"

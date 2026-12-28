@@ -983,7 +983,7 @@ checksum = "4ef6b89e5b37196644d8796de5268852ff179b44e96276cf4290264843743bb7"
 
 [[package]]
 name = "ember-core"
-version = "1.2.0"
+version = "1.4.0"
 dependencies = [
  "ember-signing",
  "id3",
@@ -1005,7 +1005,7 @@ dependencies = [
 
 [[package]]
 name = "ember-desktop"
-version = "1.2.0"
+version = "1.4.0"
 dependencies = [
  "ember-core",
  "serde",
@@ -1020,7 +1020,7 @@ dependencies = [
 
 [[package]]
 name = "ember-signing"
-version = "1.2.0"
+version = "1.4.0"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.2.17",

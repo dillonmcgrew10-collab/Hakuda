@@ -3,7 +3,7 @@
 use ember_core::{audio, device::{self, sim::Sim}, engine::Engine, files, firmware, index, library, link, queue::{collect, What}, settings::Settings, sync};
 use std::{fs, path::{Path, PathBuf}, process::Command, sync::{atomic::Ordering, Arc, Mutex}, time::{Duration, Instant}};
 struct T { e: Arc<Engine>, dir: tempfile::TempDir, events: Arc<Mutex<Vec<(String, serde_json::Value)>>> }
-fn res() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../src-tauri/resources") }
+fn res() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/resources") }
 impl T {
     fn new() -> T { let dir = tempfile::tempdir().unwrap(); let events: Arc<Mutex<Vec<(String, serde_json::Value)>>> = Default::default(); let ev = events.clone(); fs::create_dir_all(dir.path().join("ipod")).unwrap(); let e = Engine::new(dir.path().join("data"), res(), dir.path().join("music"), dir.path().join("downloads"), Box::new(Sim(dir.path().join("ipod"))), Box::new(move |n, v| ev.lock().unwrap().push((n.into(), v)))).unwrap(); T { e, dir, events } }
     fn plug(&self, json: &str) -> String { fs::write(self.dir.path().join("ipod/device.json"), json).unwrap(); self.e.rescan().first().map(|d| d.key.clone()).unwrap_or_default() }

@@ -1,9 +1,16 @@
 # EMBER DESKTOP: progress
 
 ## Where it stands (27 December 2026)
-**Version 1.2.0 is built, with a Windows installer.** New in it: it updates itself. It has to be installed by hand once; later versions can come through the *Update* button. Nothing has been published for it to find yet. It includes EMBER 4.5 and finds later versions by itself. That was tried with the real `EMBER-4.6.zip`, `4.6.1` and `4.6.2` out of the owner's Downloads: found, installed on the simulated iPod, all 45 files checked, and back again, without changing the app. **1.1.0 runs on the owner's Windows PC and adds songs**, 27 December: "it works it adds songs". Whether songs were also copied to the real iPod was not said. Do the first test in [EMBER_DESKTOP_DEVICE_SUPPORT](EMBER_DESKTOP_DEVICE_SUPPORT.md) before trusting it.
+**Version 1.4.0 is published, with a Windows installer. It has not been run on a real Windows PC yet.** It is 1.3.0 with a guided first install, a Help page and plain names for the sections. It came from another chat that had also called its version 1.3.0; both are merged. Pictures: `pictures/EMBER-DESKTOP-1.4-Before-and-Now.png`.
+
+**Version 1.3.0 is built, with a Windows installer. It has not been run on Windows yet, and the owner has not said yes to it.** New in it: liquid movement and Sumi, a companion: [EMBER_DESKTOP_VISUAL_OVERHAUL](EMBER_DESKTOP_VISUAL_OVERHAUL.md). It contains 1.2.1, merged from the recovered source, with the small FFmpeg out of the 1.2.1 installer.
+
+**Version 1.2.1 is built, as the first version meant to arrive through the *Update* button of 1.2.0.** It is published once it is on the releases page of the project. It includes EMBER 4.5 and finds later versions by itself. That was tried with the real `EMBER-4.6.zip`, `4.6.1` and `4.6.2` out of the owner's Downloads: found, installed on the simulated iPod, all 45 files checked, and back again, without changing the app. **1.1.0 runs on the owner's Windows PC and adds songs**, 27 December: "it works it adds songs". **The app also installed EMBER 4.7 on the real iPod** the same day. Whether songs were copied to it was not said. Do the rest of the first test in [EMBER_DESKTOP_DEVICE_SUPPORT](EMBER_DESKTOP_DEVICE_SUPPORT.md) before trusting that part.
 
 ## Versions
+- **1.4.0 (27 December 2026).** For people who have never seen it, after a walk through as a new user. First install in five steps that keeps its place: the right iPod, check the chip, copy, try it once, install for good. Before, EMBER was copied without a word about the check. Sections are now called My iPod, Install EMBER, Add music, Music library, Copy to iPod; *About* is in Help. A press on its picture plays a song of the library. EMBER 4.7 and 4.5 inside, 4.3.2 taken out. Tests: 42 core, 89 in the real window on Linux with a folder as iPod. Playing was tried in Chromium only.
+- **1.3.0 (27 December 2026).** The cut-paper look moves like liquid, and Sumi, who can be sent away. Two repairs for small windows. The owner asked for it with a written brief: [EMBER_DESKTOP_VISUAL_OVERHAUL](EMBER_DESKTOP_VISUAL_OVERHAUL.md).
+- **1.2.1 (27 December 2026).** A small FFmpeg built from source takes the place of the ready-made one: 8 MB instead of 88, and only what is needed. 22 kinds of files, damaged ones included, gave the same result with both. The licence texts name the source of every part.
 - **1.2.0 (27 December 2026).** Updates itself from the project's page on GitHub, and offers new EMBER versions from there too. Only what is signed with the owner's key is used. The installer keeps the old version until the new one is in place. The owner approved the example pictures.
 - **1.1.0 (27 December 2026).** Music inbox: songs in a folder are added by themselves. Free music: search and download from the Internet Archive, with the rights of every song in plain words. The licence is written into the song. The owner approved the example pictures.
 - **1.0.1 (27 December 2026).** EMBER 4.5 included, 4.4 taken out. New versions are found in Downloads or dropped on the window. A version counts as proven when the iPod reports that it ran. Battery level from EMBER's report. Warns before installing something older. *Check files* no longer calls the decoders damaged after going back.
@@ -13,8 +20,8 @@
 | Part | State |
 |---|---|
 | All eight sections, in the approved look | Done. The owner approved the example pictures |
-| Finding iPods, support levels, eject | Done, not tried on a real iPod |
-| Install, check files, go back, cut-off installs | Done, not tried on a real iPod |
+| Finding iPods, support levels, eject | Done. Found the real iPod; eject not confirmed |
+| Install, check files, go back, cut-off installs | Done. Installing worked on the real iPod; the rest is not tried there |
 | Boot loader tools | Done with the boot kit's own files. Never sent anything yet |
 | Import, MP3 conversion, tags, covers, queue | Done |
 | Music inbox | Done |
@@ -32,8 +39,8 @@
 |---|---|
 | Sound from YouTube links | YouTube's terms do not allow it. Name, channel and picture are read, and you choose your own file. The length is not in the public information either |
 | Hardware revision | The iPod does not report it over USB |
-| Backup of the boot chip | wInd3x failed on Windows. See *Ideas and plans*, number 6 |
-| The first published update | EMBER's own source has to be online first, because the installer contains EMBER (GPL). The steps are in [EMBER_DESKTOP_README](EMBER_DESKTOP_README.md), *Publishing a new version* |
+| Backup of the boot chip | wInd3x failed on Windows. See *Ideas and plans* |
+| Sources of the EMBER versions inside | They have to be online next to the installer (GPL). Packages for 4.5 and 4.3.2 are made, and both build the shipped files again byte for byte. The steps are in [EMBER_DESKTOP_README](EMBER_DESKTOP_README.md), *Publishing a new version* |
 | Settings per iPod | Not built. The settings hold for all iPods |
 | Free music from Jamendo | Needs an ID from Jamendo's developer site, which the owner has to ask for. Free for programs that are not commercial |
 | Playlists | Never changed, only backed up. Making them is not built |
@@ -46,28 +53,32 @@
 | `cargo test -p ember-signing` | 5 | The signed release list. Changing any single byte is noticed |
 | The same, built for Windows, in Wine | 42 | Two more for Windows' own parts |
 | `recognised`, see the top of `core/tests/recognised.rs` | 1 | Six songs synchronized, listed and played by EMBER 4.5's own code |
-| `core/tests/e2e.py` | 69 | The real window, clicked through on Linux |
-| Updating in Wine | 1 | The real installer over 1.1.0 while the program is open: waits, replaces, starts it again. With a file locked: the old version is put back |
+| `core/tests/e2e.py` | 73 | The real window, clicked through on Linux. From 1.3.0 it makes its own pretend iPod and songs |
+| Updating in Wine | 1 | The real 1.2.1 installer over 1.2.0 while the program is open: waits, replaces, starts it again. With a file locked: the old version is put back |
 | Installer in Wine | by hand | Installs, same files, uninstalls. The window cannot open there, WebView2 is missing |
 
-Not tested: an update on a real PC or from the real GitHub, a real iPod, eject, notifications, choosing files with the Windows dialog, the YouTube lookup and an Internet Archive download from inside the app, more than a few songs at once.
+Not tested: an update on a real PC or from the real GitHub, anything on a real iPod except finding it and installing, eject, notifications, choosing files with the Windows dialog, the YouTube lookup and an Internet Archive download from inside the app, more than a few songs at once.
 
 ## Known issues
 - Sleeves of songs without a cover look like those of EMBER 4.4 and 4.5. EMBER 4.6 draws new ones, with its own icon system; the app does not have that yet.
 - Windows warns about an unknown publisher. Signing needs a certificate that costs money.
 - Wide lists show at most 500 songs at once in Synchronization. All chosen songs are copied.
+- In the source of 1.2.0, `package.json` still says 1.1.0. The program itself shows the right number, which comes from `Cargo.toml`. Right again from 1.3.0.
 - The first start may take a few seconds, because both firmware packages are checked.
 
 ## Next
-1. The first test on the real iPod.
-2. Fix what it shows.
-3. EMBER's source online, then the first published release.
-4. The sleeves and icons of EMBER 4.6, once the owner has seen them on the iPod. Example pictures first.
-5. Jamendo, if the owner wants it.
-6. Playlists.
+1. The rest of the first test on the real iPod, above all copying a song.
+2. 1.3.0 on the owner's PC: does it move smoothly, and what does it cost at rest?
+3. Fix what they show.
+4. The first published release, and the update from 1.2.0 to it on the owner's PC.
+5. The sleeves and icons of EMBER 4.6, once the owner has seen them on the iPod. Example pictures first.
+6. Jamendo, if the owner wants it.
+7. Playlists.
 
 ## Good to know when going on
 - Read [EMBER_DESKTOP_ARCHITECTURE](EMBER_DESKTOP_ARCHITECTURE.md) first.
 - Simulator on Linux: `tools/build.sh sim` in EMBER's source, from 4.5.
 - Wine needs `LANG=C.UTF-8`, or it cannot make folders with Cyrillic names.
+- Windows tests in Wine, if they fail for no clear reason: start Wine with an empty environment (`env -i` with only PATH, HOME, LANG and WINEPREFIX), add `wine32:i386` because the installer is a 32-bit program, and put a full `ffmpeg.exe` into Wine's `windows` folder. The tests make their songs with it; the small one in the app cannot. The Python package `imageio-ffmpeg` for `win_amd64` contains one.
+- If `rustup` cannot fetch `rust-src`: take the folder `library` of github.com/rust-lang/rust at the tag of the installed version, with its submodule `library/backtrace`, and put it into `lib/rustlib/src/rust` of the toolchain.
 - To put a newer EMBER into the installer: `tools/add-ember.py EMBER-4.6.zip confirmed`. Say *confirmed* only after it ran on an iPod. Users do not need this: the app finds the zip.

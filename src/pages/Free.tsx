@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { api, message } from '../api'
 import { useStore } from '../store'
 import type { FreeFound, FreeSong } from '../types'
-import { Blocks, Button, Chip, Empty, Modal, Panel, time } from '../ui'
+import { Blocks, Button, Chip, Drops, Empty, Modal, Panel, time } from '../ui'
 import { Sleeve } from '../sleeve'
 const RIGHT = { public: 'PUBLIC DOMAIN', share: 'FREE TO SHARE', personal: 'FREE FOR YOURSELF' }
 // kept while you look at other sections
@@ -19,7 +19,7 @@ export function FreeMusic() {
   const here = (x: FreeSong) => { const j = job(x); return sources.has(`https://archive.org/details/${x.release}#${x.id.slice(x.release.length + 1)}`) || j?.state === 'done' && s.tracks.some(t => t.id === j.track_id) }
   const form = (w?: number) => <form onSubmit={e => { e.preventDefault(); search(1) }} style={{ display: 'flex', gap: 12, width: w ?? '100%' }}><input aria-label="Search free music" autoFocus placeholder="Artist, song or style" value={q} onChange={e => setQ(e.target.value)} /><Button primary icon="sy-search" disabled={!q.trim() || busy} onClick={() => search(1)}>{busy ? 'Searching' : 'Search'}</Button></form>
   const end = (x: FreeSong) => { const j = job(x); return here(x) ? <Chip on>IN LIBRARY</Chip> : j?.state === 'working' ? <div style={{ width: 150 }}><Blocks value={j.progress} n={12} /></div> : j?.state === 'waiting' ? <Chip>WAITING</Chip> : <Button icon={j?.state === 'failed' ? 'ic-refresh' : 'ic-plus'} title={j?.error ?? 'Add to my library'} onClick={() => add(x)}>{j?.state === 'failed' ? 'Again' : 'Add'}</Button> }
-  if (!found) return <Empty icon="sy-search" title="Free music"><p>Songs whose makers let you download them, from the Internet Archive. Most chart music is not here.</p>{form(560)}{err && <p>{err}</p>}</Empty>
+  if (!found) return <Empty icon="sy-search" title="Free music"><p>Songs whose makers let you download them, from the Internet Archive. Most chart music is not here.</p>{form(560)}{busy && <Drops size={84} />}{err && <p>{err}</p>}</Empty>
   return <><div style={{ marginBottom: 16 }}>{form()}</div><div className="scroll">{err && <div className="warn" style={{ marginBottom: 14 }}>{err}</div>}
     {!found.songs.length ? <Panel><p>Nothing found for {kept.asked}. Try fewer or other words, or a style such as ambient, techno or folk.</p></Panel> : <Panel title="Songs you may download" seed={8} right={<Chip>{found.releases.toLocaleString()} {found.releases === 1 ? 'RELEASE' : 'RELEASES'}</Chip>}>
       <div className="list">{found.songs.map(x => <div className="row" key={x.id}><button className="frame" title={'About ' + x.title} onClick={() => setOpen(x)}><Sleeve name={x.album || x.title} size={54} /></button><button className="grow" style={{ paddingLeft: 8 }} title={'About ' + x.title} onClick={() => setOpen(x)}><b>{x.title}</b><small style={{ display: 'block' }}>{x.artist || 'Unknown artist'}{x.seconds ? ', ' + time(x.seconds) : ''}{x.album && x.album !== x.title ? ', from ' + x.album : ''}</small></button><Chip on={false}>{RIGHT[x.right]}</Chip>{end(x)}</div>)}</div>

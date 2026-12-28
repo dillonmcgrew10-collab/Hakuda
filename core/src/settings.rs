@@ -3,12 +3,12 @@ use serde::{Deserialize, Serialize};
 use std::{fs, path::{Path, PathBuf}};
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)] #[serde(default)]
 pub struct Settings {
-    pub startup_animation: bool, pub simple_mode: bool, pub notifications: bool, pub start_section: String,
+    pub startup_animation: bool, pub simple_mode: bool, pub companion: bool, pub notifications: bool, pub start_section: String,
     pub music_dir: PathBuf, pub inbox_dir: PathBuf, pub inbox_on: bool, pub bitrate: u32, pub art_size: u32, pub title_from_name: bool, pub auto_organise: bool,
     pub auto_sync: bool, pub duplicates: String, pub reserve_mb: u64, pub device_folder: String,
     pub firmware_dir: PathBuf, pub backup_dir: PathBuf, pub offer_simulator_builds: bool, pub find_packages: bool, pub look_for_updates: bool, pub backup_settings: bool,
 }
-impl Default for Settings { fn default() -> Self { Settings { startup_animation: true, simple_mode: false, notifications: true, start_section: "dashboard".into(), music_dir: PathBuf::new(), inbox_dir: PathBuf::new(), inbox_on: true, bitrate: 256, art_size: 320, title_from_name: true, auto_organise: true, auto_sync: false, duplicates: "skip".into(), reserve_mb: 100, device_folder: "Music".into(), firmware_dir: PathBuf::new(), backup_dir: PathBuf::new(), offer_simulator_builds: true, find_packages: true, look_for_updates: true, backup_settings: true } } }
+impl Default for Settings { fn default() -> Self { Settings { startup_animation: true, simple_mode: false, companion: true, notifications: true, start_section: "dashboard".into(), music_dir: PathBuf::new(), inbox_dir: PathBuf::new(), inbox_on: true, bitrate: 256, art_size: 320, title_from_name: true, auto_organise: true, auto_sync: false, duplicates: "skip".into(), reserve_mb: 100, device_folder: "Music".into(), firmware_dir: PathBuf::new(), backup_dir: PathBuf::new(), offer_simulator_builds: true, find_packages: true, look_for_updates: true, backup_settings: true } } }
 impl Settings {
     pub fn load(file: &Path, data: &Path, music: &Path) -> Settings {
         let mut s: Settings = fs::read(file).ok().and_then(|b| match serde_json::from_slice(&b) { Ok(s) => Some(s), Err(e) => { crate::warn!("settings could not be read, defaults used: {e}"); let _ = fs::rename(file, file.with_extension("damaged.json")); None } }).unwrap_or_default();

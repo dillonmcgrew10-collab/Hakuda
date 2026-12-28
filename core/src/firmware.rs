@@ -124,7 +124,7 @@ pub fn rollback(e: &Engine, key: &str) -> Res<String> {
     e.progress("rollback", "Swapping versions", 0, 1, "steps");
     if main.is_file() { files::copy_checked(&main, &swap, &no, |_| {})?; } put(&old, &main).map_err(|x| format!("{x} Try again before restarting the iPod."))?; if swap.is_file() { fs::rename(&swap, &prev).say("EMBER was swapped, but the other version could not be kept")?; }
     reports_aside(&rb); let _ = fs::remove_file(rb.join(MARK)); device::forget(); if files::sha_stored(&main)? != files::sha(&old) { return Err("The swapped file does not match. Try again before restarting the iPod.".into()); }
-    activity::add(&e.db(), "firmware", &format!("Went back to EMBER {v}"), true); e.rescan(); Ok(format!("EMBER {v} is back. Eject the iPod, then restart it with MENU + SELECT."))
+    activity::add(&e.db(), "firmware", &format!("Went back to EMBER {v}"), true); e.rescan(); Ok(format!("EMBER {v} is back. Eject the iPod, then hold MENU and the centre button until the screen goes black."))
 }
 pub fn verify(e: &Engine, key: &str) -> Res<String> {
     let _busy = e.begin("firmware")?; let d = e.fresh(key)?; let p = ready(&d)?; let rb = d.root.join(".rockbox"); let b = fs::read(rb.join("rockbox.ipod")).map_err(|_| "There is no EMBER on this iPod.")?; let v = check(&b, p)?; let sum = files::sha(&b);

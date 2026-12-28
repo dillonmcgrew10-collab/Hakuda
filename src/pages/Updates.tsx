@@ -14,5 +14,5 @@ export function Updates() {
   if (!o || !u) return null
   return <Modal title={app ? `Version ${short(o.version)}` : `EMBER ${o.version}`} onClose={() => s.showNews(null)} actions={<><Button onClick={() => s.showNews(null)}>Later</Button><Button primary icon="ic-refresh" onClick={app ? s.getApp : s.getEmber}>{app ? 'Update and restart' : 'Download'}</Button></>}>
     <p>{app ? `You have ${short(u.version)}. This one brings:` : 'This one brings:'}</p><ol className="steps">{(o.news.length ? o.news : [o.short]).map(n => <li key={n}>{n}</li>)}</ol>
-    <small>{bytes(o.size)}, from the EMBER page on GitHub. {app ? 'Your music, settings and iPod stay as they are.' : 'It goes to Firmware Installer. Your iPod is not changed until you install it there.'}</small></Modal>
+    <small>{bytes(o.size)}, from the EMBER page on GitHub. {app ? 'Your music, settings and iPod stay as they are.' : 'It goes to Install EMBER. Your iPod is not changed until you install it there.'}</small></Modal>
 }

@@ -24,7 +24,7 @@ export interface IndexCheck { found: boolean; reason: string | null; tracks: num
 export interface Progress { task: string; step: string; done: number; total: number; unit: 'bytes' | 'steps' }
 export interface Activity { id: number; at: number; kind: 'firmware' | 'music' | 'sync' | 'device' | 'app'; text: string; ok: boolean }
 export interface Settings {
-  startup_animation: boolean; simple_mode: boolean; notifications: boolean; start_section: string
+  startup_animation: boolean; simple_mode: boolean; companion: boolean; notifications: boolean; start_section: string
   inbox_dir: string; inbox_on: boolean; music_dir: string; bitrate: number; art_size: number; title_from_name: boolean; auto_organise: boolean
   auto_sync: boolean; duplicates: 'skip' | 'ask'; reserve_mb: number; device_folder: string
   firmware_dir: string; backup_dir: string; offer_simulator_builds: boolean; find_packages: boolean; look_for_updates: boolean; backup_settings: boolean

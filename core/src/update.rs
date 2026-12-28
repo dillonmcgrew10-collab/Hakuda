@@ -55,7 +55,7 @@ fn fetch(e: &Engine, tag: &str, file: &str, size: u64, sha: &str) -> Res<PathBuf
     if let Err(m) = r { let _ = fs::remove_file(&part); return Err(m); } say("Checking", size); if !right(&part, size, sha) { let _ = fs::remove_file(&part); return Err("The download is not what the maker signed, so it was thrown away. Try again.".into()); }
     if e.update.stop.load(Ordering::Relaxed) { let _ = fs::remove_file(&part); return Err(files::STOPPED.into()); } fs::rename(&part, &to).say("The download could not get its final name")?; Ok(to)
 }
-fn free(e: &Engine) -> Res<()> { if e.is_busy() { return Err("The iPod is still being worked on. Update when that is finished.".into()); } if !e.queue.idle() { return Err("Music Studio still has songs in its queue. Update when they are finished.".into()); } Ok(()) }
+fn free(e: &Engine) -> Res<()> { if e.is_busy() { return Err("The iPod is still being worked on. Update when that is finished.".into()); } if !e.queue.idle() { return Err("Add music still has songs in its queue. Update when they are finished.".into()); } Ok(()) }
 /// Returns once the installer runs. The caller then has to end the program.
 pub fn run(e: &Engine) -> Res<()> {
     let _one = e.update.one.try_lock().map_err(|_| "An update is already running.")?; e.update.stop.store(false, Ordering::Relaxed); let r = e.update.list.lock().unwrap().clone().filter(|r| sign::newer(&r.version, VERSION)).ok_or("You have the newest version.")?; free(e)?; let here = place()?;

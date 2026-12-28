@@ -1,0 +1,12 @@
+<!doctype html><style>@font-face{font-family:Anton;src:url(/fonts/Anton.ttf)}@font-face{font-family:B;src:url(/fonts/BarlowBody.ttf)}</style><body style="margin:0;background:#000"><canvas id=c width=1600 height=1180></canvas><script type=module>
+import{draw,Hair,REST,MOODS,placer}from'/src/live/sumi.ts'
+await Promise.all([document.fonts.load('30px Anton'),document.fonts.load('30px B')])
+const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.moveTo(560,0);g.lineTo(1600,0);g.lineTo(1600,1180);g.lineTo(700,1180);g.fill()
+g.fillStyle='#fff';for(let j=0;j<80;j++)for(let i=0;i<14;i++){const y=j*15,x=560+y*.119-i*15-(j%2)*7,r=9*(1-i/13);if(r>.6){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+const one=(n,x,y,k,more={})=>{const p={...REST,...(MOODS[n]||{}),...more},h=new Hair();h.settle(placer(p));g.save();g.translate(x,y);g.scale(k,k);g.beginPath();g.rect(0,0,400,372);g.clip();draw(g,p,h,{time:0});g.restore();
+ g.save();g.translate(x,y);g.scale(k,k);g.beginPath();g.rect(0,371,400,40);g.clip();draw(g,p,h,{time:0});g.restore()}
+one('wink',-10,250,1.72,{wave:1});g.fillStyle='#000';g.fillRect(0,250+372*1.72,690,400);g.fillStyle='#fff';g.fillRect(30,250+372*1.72,600,4)
+g.font='92px Anton';g.fillText('SUMI',44,130);g.font='26px B';g.fillText('EMBER’s companion',48,170);g.font='20px B';g.fillText('Sumi is the Japanese word for ink, and for charcoal.',34,938);g.fillText('Hair like ink in water, the EMBER eye as her pin,',34,968);g.fillText('headphones, and one strand that ends in a drop.',34,998)
+const m=[['calm','Calm'],['happy','Happy'],['curious','Curious'],['confused','Confused'],['thinking','Thinking'],['excited','Excited'],['sleepy','Sleepy'],['asleep','Asleep'],['shy','Shy']]
+m.forEach(([n,l],i)=>{const x=705+i%3*298-(0),y=18+(i/3|0)*385;one(n,x,y,.74,n==='excited'?{wave:1}:{});g.fillStyle='#000';g.beginPath();g.moveTo(x+92,y+288);g.lineTo(x+212,y+284);g.lineTo(x+206,y+322);g.lineTo(x+86,y+320);g.fill();g.fillStyle='#fff';g.font='24px Anton';g.textAlign='center';g.fillText(l.toUpperCase(),x+149,y+313);g.textAlign='left'})
+</script>

@@ -37,6 +37,7 @@ export const api = {
   verifyFirmware: (key: string) => invoke<string>('verify_firmware', { key }),
   dfu: () => invoke<T.DfuState>('dfu_state'),
   dfuSend: (action: string, confirm: string, nano3g: boolean) => invoke<string>('dfu_send', { action, confirm, nano3g }),
+  song: (id: number) => invoke<ArrayBuffer>('song', { id }),
   tracks: () => invoke<T.Track[]>('tracks'),
   editTags: (ids: number[], tags: T.TagEdit, only: string[]) => invoke<void>('edit_tags', { ids, tags, only }),
   removeTracks: (ids: number[]) => invoke<void>('remove_tracks', { ids }),

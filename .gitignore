@@ -8,3 +8,4 @@ src-tauri/resources/ffmpeg/ffmpeg.exe
 __pycache__
 src-tauri/resources/firmware/
 src-tauri/resources/dfu/
+core/tests/resources/firmware/*.zip

@@ -8,6 +8,8 @@ type E<'a> = State<'a, Arc<Engine>>;
 async fn go<T: Send + 'static>(e: E<'_>, f: impl FnOnce(&Engine) -> Res<T> + Send + 'static) -> Res<T> { let e = e.inner().clone(); tauri::async_runtime::spawn_blocking(move || f(&e)).await.map_err(|x| { ember_core::warn!("a task ended badly: {x}"); "Something unexpected went wrong. The log has the details.".to_string() })? }
 #[derive(serde::Serialize)] struct Info { version: String, ffmpeg: Option<String>, dfu_tool: bool, data_dir: String, log_file: String, os: &'static str, simulated: bool }
 #[tauri::command] async fn app_info(e: E<'_>) -> Res<Info> { go(e, |e| Ok(Info { version: env!("CARGO_PKG_VERSION").into(), ffmpeg: e.tool().ok().and_then(|t| t.version()), dfu_tool: dfu::available(e), data_dir: e.data.to_string_lossy().into(), log_file: ember_core::log::path().unwrap_or_default().to_string_lossy().into(), os: std::env::consts::OS, simulated: cfg!(feature = "sim") })).await }
+/// a song of the library, for listening to it in the window
+#[tauri::command] async fn song(e: E<'_>, id: i64) -> Res<tauri::ipc::Response> { go(e, move |e| { let t = library::one(&e.db(), id)?; std::fs::read(&t.path).map(tauri::ipc::Response::new).map_err(|_| "The file of this song is missing.".into()) }).await }
 #[tauri::command] fn get_settings(e: E) -> Settings { e.settings() }
 #[tauri::command] async fn set_settings(e: E<'_>, settings: Settings) -> Res<Settings> { go(e, |e| e.set_settings(settings)).await }
 #[tauri::command] fn devices(e: E) -> Vec<Device> { e.devices() }
@@ -63,7 +65,7 @@ fn main() {
             app.manage(e.clone()); e.start(); Ok(())
         })
         .on_window_event(|w, ev| if let tauri::WindowEvent::CloseRequested { api, .. } = ev { let e = w.state::<Arc<Engine>>(); if e.is_busy() { api.prevent_close(); let _ = w.emit("notice", serde_json::json!({"text":"Still working on the iPod. Wait until it is finished, or stop it first.","bad":true})); } })
-        .invoke_handler(tauri::generate_handler![app_info, get_settings, set_settings, devices, refresh_devices, profile_list, eject, index_check, packages, import_package, forget_package, find_packages, install, rollback, verify_firmware, dfu_state, dfu_send, tracks, edit_tags, remove_tracks, check_library, add_files, link_info, add_link, add_for_link, free_search, free_add, look_in_inbox, queue_state, queue_act, sync_plan, sync_run, cancel_sync, update_state, update_look, update_run, update_ember, update_stop, activity_list, open_path])
+        .invoke_handler(tauri::generate_handler![app_info, get_settings, set_settings, devices, refresh_devices, profile_list, eject, index_check, packages, import_package, forget_package, find_packages, install, rollback, verify_firmware, dfu_state, dfu_send, song, tracks, edit_tags, remove_tracks, check_library, add_files, link_info, add_link, add_for_link, free_search, free_add, look_in_inbox, queue_state, queue_act, sync_plan, sync_run, cancel_sync, update_state, update_look, update_run, update_ember, update_stop, activity_list, open_path])
         .build(tauri::generate_context!());
     match app { Ok(a) => a.run(|_, _| {}), Err(x) => { ember_core::warn!("could not start: {x}"); eprintln!("{x}"); tell(&format!("EMBER DESKTOP could not start.\n\n{x}\n\nIf this mentions WebView2, install the Microsoft Edge WebView2 Runtime from microsoft.com and try again.")); std::process::exit(1) } }
 }

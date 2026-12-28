@@ -6,6 +6,8 @@ The installer also contains the parts below. They are left out of the source bec
 |---|---|---|
 | `firmware/` | EMBER packages and `packages.json` | `python3 tools/add-ember.py EMBER-<version>.zip` |
 | `dfu/` | `mks5lboot.exe`, `check.dfu`, `boot.dfu`, `install.dfu`, `remove.dfu` | The folder `tools` in an EMBER package. Their checksums are in `core/src/dfu.rs` |
-| `ffmpeg/` | `ffmpeg.exe` 7.1 | https://www.gyan.dev/ffmpeg/builds/ |
+| `ffmpeg/` | `ffmpeg.exe` 7.1.1, small | `tools/ffmpeg/build-ffmpeg.sh`, with `FFmpeg-Source.zip` from the releases page |
 
-EMBER itself has a source package of its own, which belongs next to every EMBER package.
+EMBER itself has a source package of its own, which belongs next to every EMBER package. The releases page has the source of every EMBER version inside the installer. `EMBER-DESKTOP-1.4.0-Source.zip` there holds this source with `firmware/` and `dfu/` filled.
+
+The tests also need `ember-4.3.2.zip` and `ember-4.5.zip` in `core/tests/resources/firmware/`. EMBER 4.3.2 is not published.
